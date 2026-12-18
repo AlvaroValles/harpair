@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" fill="none" role="img" aria-label="Harpair">
+  <rect x="1" y="1" width="54" height="54" rx="15" fill="#171c34"/>
+  <path d="M12 19h8c8 0 8 18 16 18h8" stroke="#ad9aff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M12 37h8c8 0 8-18 16-18h8" stroke="#64ebcc" stroke-width="6" stroke-linecap="round"/>
+</svg>

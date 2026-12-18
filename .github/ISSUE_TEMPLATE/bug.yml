@@ -1,0 +1,39 @@
+name: Bug report
+description: Reproduce an unexpected comparison, import or display result.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Spanish are welcome. Puedes responder en español. Usa solo datos inventados.
+        **Use invented data only.** Never attach real captures, reports, screenshots or logs. Even timings can reveal private activity.
+        For suspected leaks or other vulnerabilities, follow [SECURITY.md](https://github.com/AlvaroValles/harpair/security/policy) privately.
+  - type: input
+    id: environment
+    attributes:
+      label: Harpair version, OS and browser or Node.js version
+      placeholder: "0.2.0, Linux, Node.js 22"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with the demo or describe two invented requests. Include the matching mode or flags used.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Give the smallest difference that demonstrates the problem.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I used only synthetic examples and checked the title and body for private information.
+          required: true

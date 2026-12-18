@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" translate="no" spellcheck="false">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@HASH@'; style-src 'sha256-@STYLEHASH@'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two HAR files locally, inspect repeated requests and share an HTTP incident report without URLs, headers or bodies. Includes a demo in English and Spanish.">
+  <meta name="theme-color" content="#171c34">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Harpair · Compare HAR files locally">
+  <meta property="og:description" content="See what failed, what slowed down and which matches are uncertain. Your captures stay in your browser.">
+  <title>Harpair · Offline network comparison</title>
+  <link rel="icon" href="data:image/svg+xml;base64,@ICON@">
+  <style>@STYLE@</style>
+</head>
+<body>
+  <a class="skip" href="#main" data-es="Saltar al contenido">Skip to content</a>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="lock" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 2.5M12 17v-.2"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M3 19V5q0-1 1-1h5l3 3h7q1 0 1 1v2M3 19l3-9h16l-3 9z"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v4h16v-4M7 9l5-5 5 5M12 4v11"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="times" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap row">
+      <div class="brand row">@LOGO@Harpair</div>
+      <span class="privacy row"><svg><use href="#lock"/></svg><span data-es="Procesamiento local">Local processing</span></span>
+      <button id="open-report" class="quiet"><svg><use href="#open"/></svg><span data-es="Abrir informe">Open report</span></button>
+      <input hidden type="file" id="report-file" accept=".json,application/json">
+      <button id="guide" class="quiet" aria-label="How it works"><svg><use href="#help"/></svg><span data-es="Ayuda">How it works</span></button>
+      <select id="lang" aria-label="Language / Idioma">
+        <option value="en" lang="en">EN</option>
+        <option value="es" lang="es">ES</option>
+      </select>
+    </nav>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="announce" class="sr" role="status" aria-atomic="true"></div>
+    <noscript>Enable JavaScript to compare captures locally. Activa JavaScript para comparar las capturas en este dispositivo.</noscript>
+    <p id="error" role="alert" hidden></p>
+    <section id="start">
+      <div class="intro">
+        <p class="eyebrow" data-es="Comparador de archivos HAR">Offline HAR comparison</p>
+        <h1><span data-es="Encuentra la petición">Find the request</span><br><span data-es="que">that</span> <em data-es="cambió.">changed.</em></h1>
+        <p data-es="Compara una sesión que funcionó con otra que falló. Comparte las diferencias sin enviar las capturas originales.">Compare a working session with a failing one. Share the differences without sending your original network captures.</p>
+        <svg class="traces" viewBox="0 0 420 150" aria-hidden="true" fill="none">
+          <defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#ccd1e0"/></pattern></defs>
+          <rect width="420" height="150" fill="url(#grid)"/>
+          <g stroke-width="4" stroke-linecap="round">
+            <path d="M20 50H130C174 50 173 110 218 110H397" stroke="#008b73"/>
+            <path d="M20 110H130C174 110 173 50 218 50H397" stroke="#6451d7"/>
+          </g>
+          <g stroke-width="4" fill="white">
+            <path d="M62 50h48m138 60h38m48 0h44" stroke="#bcebe2" stroke-width="16" stroke-linecap="round"/>
+            <path d="M62 110h48m138-60h38" stroke="#d7d1ff" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="20" cy="50" r="7" stroke="#008b73"/><circle cx="20" cy="110" r="7" stroke="#6451d7"/>
+            <circle cx="357" cy="50" r="24" stroke="#fff" fill="#ffdfdf"/>
+            <circle cx="357" cy="50" r="15" fill="#ce3650" stroke="#ce3650"/>
+            <path d="M357 42v9m0 7v-.5" stroke="white" stroke-linecap="round" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card intake">
+        <div class="pair">
+          <div class="slot">
+            <h2><span class="letter">A</span><span data-es="Referencia">Baseline</span></h2>
+            <input id="a-file" type="file" hidden accept=".har,.json,application/json">
+            <button class="drop" id="a"><svg><use href="#upload"/></svg><b>Choose baseline HAR</b><span>or drop a file here</span></button>
+          </div>
+          <div class="slot incident">
+            <h2><span class="letter">B</span><span data-es="Incidencia">Incident</span></h2>
+            <input id="b-file" type="file" hidden accept=".har,.json,application/json">
+            <button class="drop" id="b"><svg><use href="#upload"/></svg><b>Choose incident HAR</b><span>or drop a file here</span></button>
+          </div>
+        </div>
+        <div class="row options">
+          <label><input id="exact" type="checkbox"><span data-es="Distinguir parámetros de consulta">Include query strings in matching</span></label>
+          <button class="primary" id="compare" disabled><span data-es="Comparar capturas">Compare captures</span><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="demo row">
+        <b data-es="¿No tienes archivos?">No files handy?</b> <span data-es="Investiga un fallo de pago simulado.">Explore a simulated checkout failure.</span>
+        <button id="demo"><svg><use href="#play"/></svg><b data-es="Probar demo">Try demo</b></button>
+      </div>
+      <p class="small limits" data-es="Hasta 20 MiB y 10.000 entradas por archivo. Solo se analizan peticiones HTTP(S). Sin envíos ni analítica.">Up to 20 MiB and 10,000 entries per file. Only HTTP(S) requests are analyzed. No uploads or analytics.</p>
+    </section>
+    <section id="results" hidden>
+      <div class="row heading">
+        <h1 tabindex="-1" data-es="Comparación">Comparison</h1><span id="source"></span>
+        <div class="row tools">
+          <button id="new"><svg><use href="#plus"/></svg><span data-es="Nuevo par">New pair</span></button>
+          <button id="export" class="primary"><svg><use href="#down"/></svg><span data-es="Exportar">Export report</span></button>
+        </div>
+      </div>
+      <div class="card sequence">
+        <div class="row title">
+          <h2 data-es="Secuencia de peticiones">Request sequence</h2>
+          <div class="legend row"><i></i>100–399 <i></i>400–599 <i></i><span data-es="Desconocido">Unknown</span></div>
+          <div id="steps"></div>
+        </div>
+        <div id="lanes"></div>
+        <div id="finding" role="status"></div>
+        <p id="skipped" hidden></p>
+      </div>
+      <div id="matching" class="row">
+        <label><input id="rematch" type="checkbox" role="switch"><span data-es="Distinguir parámetros de consulta">Match query strings</span></label>
+        <span id="variance"></span>
+      </div>
+      <div class="workspace">
+        <div class="card routes">
+          <div class="row title">
+            <h2><span data-es="Rutas">Routes</span> <span id="total"></span></h2>
+            <div class="row filters">
+              <input type="search" aria-label="Find route by ID" placeholder="Find ID" maxlength="6" id="search" autocomplete="off" spellcheck="false">
+              <select aria-label="Filter routes" id="filter">
+                <option value="all" data-es="Todas">All routes</option>
+                <option value="flag" data-es="Con señales">With signals</option>
+                <option value="error" data-es="Errores en B">B errors</option>
+                <option value="slow" data-es="Más lentas">Slower</option>
+                <option value="variants" data-es="Consultas distintas">Query variants</option>
+                <option value="repeat" data-es="Repetidas">Repeated</option>
+                <option value="diff" data-es="Nuevas o ausentes">Added or missing</option>
+              </select>
+              <select aria-label="Sort routes" id="sort">
+                <option value="priority" data-es="Prioridad">Priority</option>
+                <option value="id" data-es="ID de ruta">Route ID</option>
+                <option value="delta" data-es="Mayor Δ">Largest Δ</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid labels"><span data-es="Ruta">Route</span><span data-es="Señal">Signal</span><span data-es="Mediana">Median time</span><span data-es="Cambio">Delta</span></div>
+          <div id="list"></div>
+          <div id="pages"></div>
+        </div>
+        <aside class="card" id="detail" tabindex="-1" aria-label="Route detail"></aside>
+      </div>
+      <p id="mode" class="small"></p>
+    </section>
+  </main>
+  <footer>Harpair · @VERSION@</footer>
+  <dialog id="help-box" aria-labelledby="help-title">
+    <button class="close quiet" aria-label="Close"><svg><use href="#times"/></svg></button>
+    <h2 id="help-title" data-es="Cómo funciona">How it works</h2>
+    <h3 data-es="1 · Graba la misma operación dos veces">1 · Record the same action twice</h3>
+    <p data-es="En las herramientas de desarrollo, abre Red y borra el registro. Reproduce una operación correcta y exporta un HAR. Repite con el fallo. Conserva los dos archivos en privado. Las entradas no HTTP compatibles se marcan con una raya.">In Developer Tools → Network, clear the log, reproduce a successful action and export a HAR. Repeat for the failure. Keep both files private. A dash marks supported non-HTTP entries.</p>
+    <h3 data-es="2 · Comprueba la evidencia">2 · Check the evidence</h3>
+    <p data-es="Se agrupa por método, origen y ruta. Activa la comparación de parámetros para separar consultas distintas. Los ID pueden cambiar al hacerlo. Las columnas indican posiciones originales, no parejas.">Groups use method, origin and path. Enable query matching to distinguish different parameters. Route IDs can change with this setting. Sequence columns show file positions, not matched pairs.</p>
+    <p data-es="Si una ruta se repite, se compara por orden. Si las cantidades difieren, los estados ayudan a estimar las parejas. Una repetición no demuestra un reintento. Los tiempos ausentes se excluyen. La espera es la fase wait del HAR.">Repeated requests pair by order. When counts differ, status codes help estimate the pairing. Repetition does not prove a retry. Missing timings are excluded. Wait is the HAR wait phase.</p>
+    <p data-es="Un error nuevo indica un cambio de 100–399 a 400–599. Una ruta más lenta tarda al menos 200 ms más y 1,5 veces la mediana de A.">A new error is a change from 100–399 to 400–599. A slower route takes at least 200 ms longer and at least 1.5 times the baseline median.</p>
+    <h3 data-es="3 · Revisa antes de compartir">3 · Review before sharing</h3>
+    <p data-es="Comparte Markdown o abre el JSON con Abrir informe. Los archivos se procesan aquí. En la web, el proveedor recibe la visita inicial y tu IP. El informe conserva patrones y tiempos que pueden identificar tu actividad. La validación no certifica autenticidad.">Export Markdown or reopen JSON with Open report. Files are processed here. On the web the host receives the initial visit and your IP address. Reports still expose activity patterns and timings. Validation cannot prove authenticity.</p>
+  </dialog>
+  <dialog id="export-box" aria-labelledby="export-title">
+    <button class="close quiet" aria-label="Close"><svg><use href="#times"/></svg></button>
+    <h2 id="export-title" data-es="Revisa el informe">Review your report</h2>
+    <p data-es="Incluye todas las rutas del modo elegido, aunque uses filtros. Se excluyen URL, nombres de archivo, cabeceras y cuerpos. Los patrones y tiempos aún pueden identificar tu servicio.">All routes for the selected mode are included, even when filtered. URLs, filenames, headers and bodies stay out. Patterns and timings may still identify your service.</p>
+    <label><span data-es="Formato">Format</span>
+      <select id="format"><option value="md" data-es="Markdown · ticket o chat">Markdown · issue or chat</option><option value="json" data-es="JSON · abrir en Harpair">JSON · reopen in Harpair</option></select>
+    </label>
+    <textarea readonly aria-label="Report preview" spellcheck="false" autocomplete="off"></textarea>
+    <div class="row actions">
+      <span role="status" id="feedback"></span>
+      <button id="copy" data-es="Copiar">Copy</button>
+      <button class="primary" id="download"><svg><use href="#down"/></svg><span data-es="Descargar">Download</span></button>
+    </div>
+  </dialog>
+  <script>@SCRIPT@</script>
+</body>
+</html>

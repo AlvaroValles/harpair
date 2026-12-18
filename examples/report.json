@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "exact": false,
+  "a": [
+    {
+      "route": 1,
+      "host": 1,
+      "method": "GET",
+      "status": 200,
+      "ms": 146,
+      "wait": 111
+    },
+    {
+      "route": 2,
+      "host": 2,
+      "method": "GET",
+      "status": 200,
+      "ms": 58,
+      "wait": 21
+    },
+    {
+      "route": 3,
+      "host": 2,
+      "method": "GET",
+      "status": 200,
+      "ms": 127,
+      "wait": 40
+    },
+    {
+      "route": 4,
+      "host": 3,
+      "method": "GET",
+      "status": 200,
+      "ms": 210,
+      "wait": 166
+    },
+    {
+      "route": 5,
+      "host": 3,
+      "method": "POST",
+      "status": 200,
+      "ms": 310,
+      "wait": 285
+    },
+    {
+      "route": 6,
+      "host": 3,
+      "method": "GET",
+      "status": 200,
+      "ms": 92,
+      "wait": 82
+    },
+    {
+      "route": 7,
+      "host": 3,
+      "method": "POST",
+      "status": 200,
+      "ms": 180,
+      "wait": 140
+    },
+    {
+      "route": 8,
+      "host": 3,
+      "method": "GET",
+      "status": 200,
+      "ms": 287,
+      "wait": 244
+    },
+    {
+      "route": 9,
+      "host": 1,
+      "method": "POST",
+      "status": 204,
+      "ms": 76,
+      "wait": 75
+    }
+  ],
+  "b": [
+    {
+      "route": 1,
+      "host": 1,
+      "method": "GET",
+      "status": 200,
+      "ms": 161,
+      "wait": 111
+    },
+    {
+      "route": 2,
+      "host": 2,
+      "method": "GET",
+      "status": 200,
+      "ms": 58,
+      "wait": 21
+    },
+    {
+      "route": 3,
+      "host": 2,
+      "method": "GET",
+      "status": 200,
+      "ms": 104,
+      "wait": 40
+    },
+    {
+      "route": 4,
+      "host": 3,
+      "method": "GET",
+      "status": 200,
+      "ms": 650,
+      "wait": 602
+    },
+    {
+      "route": 5,
+      "host": 3,
+      "method": "POST",
+      "status": 200,
+      "ms": 332,
+      "wait": 285
+    },
+    {
+      "route": 6,
+      "host": 3,
+      "method": "GET",
+      "status": 200,
+      "ms": 92,
+      "wait": 82
+    },
+    {
+      "route": 7,
+      "host": 3,
+      "method": "POST",
+      "status": 503,
+      "ms": 1280,
+      "wait": 1230
+    },
+    {
+      "route": 7,
+      "host": 3,
+      "method": "POST",
+      "status": 503,
+      "ms": 1120,
+      "wait": 1080
+    },
+    {
+      "route": 10,
+      "host": 3,
+      "method": "GET",
+      "status": 200,
+      "ms": 240,
+      "wait": 197
+    },
+    {
+      "route": 9,
+      "host": 1,
+      "method": "POST",
+      "status": 204,
+      "ms": 76,
+      "wait": 75
+    }
+  ]
+}

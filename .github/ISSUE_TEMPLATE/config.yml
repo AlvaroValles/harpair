@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security or privacy issue
+    url: https://github.com/AlvaroValles/harpair/security/policy
+    about: Read the private reporting instructions. Never post HAR files or sensitive details.
+  - name: Guía en español
+    url: https://github.com/AlvaroValles/harpair/blob/main/docs/es/guia.md
+    about: Prueba la demo y consulta las instrucciones de comparación.

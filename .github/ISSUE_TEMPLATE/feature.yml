@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement to an offline diagnostic workflow.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Spanish are welcome. Puedes responder en español. Usa solo datos inventados.
+        Keep real captures, reports, screenshots and logs private. Use only invented examples.
+        If this concerns a vulnerability, follow [SECURITY.md](https://github.com/AlvaroValles/harpair/security/policy).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to diagnose?
+      description: Describe the obstacle and any workaround you use today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How would you know it worked?
+      description: Give a small synthetic example and the result you would want.
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Privacy and compatibility
+      description: Would this affect which data leaves the comparison view or how older reports are read?

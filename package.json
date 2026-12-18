@@ -1,0 +1,30 @@
+{
+  "name": "harpair",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Compare two HTTP archives offline and share a closed-format incident report.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "harpair": "bin/harpair.js" },
+  "files": [
+    "bin/harpair.js",
+    "src/core.js",
+    "src/analysis.js",
+    "src/pairing.js",
+    "src/messages.js",
+    "src/report.js",
+    "examples/baseline.har",
+    "examples/incident.har",
+    "SECURITY.md",
+    "docs/format.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test",
+    "demo": "node bin/harpair.js demo",
+    "bench": "node scripts/bench.js",
+    "pages": "node scripts/pages.js",
+    "package": "node scripts/package.js"
+  }
+}

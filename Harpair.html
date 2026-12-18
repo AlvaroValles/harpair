@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="en" translate="no" spellcheck="false">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7fQEVD40wk2E/+ueiJe8DQ51i3BD2pyv5+XgBQO036Y='; style-src 'sha256-L5Y8sRblQiHdxCW/5Xbw3IWtQFuVtJo44qUKyYTXNp8='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two HAR files locally, inspect repeated requests and share an HTTP incident report without URLs, headers or bodies. Includes a demo in English and Spanish.">
+  <meta name="theme-color" content="#171c34">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Harpair · Compare HAR files locally">
+  <meta property="og:description" content="See what failed, what slowed down and which matches are uncertain. Your captures stay in your browser.">
+  <title>Harpair · Offline network comparison</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgdmlld0JveD0iMCAwIDU2IDU2IiBmaWxsPSJub25lIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkhhcnBhaXIiPgogIDxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjE1IiBmaWxsPSIjMTcxYzM0Ii8+CiAgPHBhdGggZD0iTTEyIDE5aDhjOCAwIDggMTggMTYgMThoOCIgc3Ryb2tlPSIjYWQ5YWZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMiAzN2g4YzggMCA4LTE4IDE2LTE4aDgiIHN0cm9rZT0iIzY0ZWJjYyIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==">
+  <style>:root {
+  --ink:#191c34; --text:#555e75; --muted:#555f77; --line:#e1e4ec;
+  --purple:#5943ce; --lav:#efecff; --teal:#007964; --mint:#e0f6f0;
+  --red:#b32643; --pink:#ffe5ea; --paper:#f6f7fb; --soft:#f0f2f7;
+  --mono:ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  color:var(--ink); background:var(--paper);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+[hidden],.icons {display:none!important}
+body,h1,h2,h3,p {margin:0}
+svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select,input,textarea {font:inherit;color:inherit;accent-color:var(--purple)}
+button,select {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:0 15px;height:40px;border:1px solid #aeb5c8;border-radius:9px;
+  background:white;font-size:14px;font-weight:600;cursor:pointer;
+}
+button:hover,select:hover {background:#f6f5ff;border-color:#c8c0f1}
+button:disabled {opacity:.46;cursor:default}
+:focus-visible {outline:3px solid #5841d0;outline-offset:3px}
+h1:focus {outline:0}
+.quiet {border-color:transparent;background:transparent;color:var(--text);padding:0 10px}
+.quiet:hover {border-color:transparent;color:var(--purple);background:var(--lav)}
+.primary {background:var(--purple);color:white;border-color:transparent;box-shadow:0 2px 3px #3b2b7517}
+.primary:hover:not(:disabled) {background:#4730ba}
+.row {display:flex;align-items:center;gap:10px}
+.wrap {width:min(1170px,92%);margin:auto}
+header {background:white;border-bottom:1px solid var(--line)}
+nav {height:72px}
+.brand {margin-right:auto;gap:9px;font-size:23px;font-weight:750;letter-spacing:-1px}
+.brand svg {width:36px;height:36px;stroke:none}
+.privacy {gap:6px;color:var(--teal);font-size:13px;font-weight:600;border-right:1px solid var(--line);padding-right:21px}
+h1,h2,h3 {line-height:1.2}
+h1 {font-size:32px;letter-spacing:-1.3px}
+h2 {font-size:18px;letter-spacing:-.4px}
+h3 {font-size:15px;letter-spacing:-.2px}
+.card,dialog {background:white;border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 4px #232b4905,0 6px 12px #232b4903}
+.small,.limits {font-size:13px;color:var(--muted)}
+#error {border-radius:8px;background:var(--pink);color:var(--red);margin-top:20px;padding:12px}
+#start {max-width:970px;margin:0 auto 50px}
+.intro {position:relative;margin:clamp(30px,5.5vh,72px) 0 32px}
+.eyebrow {color:var(--purple);font-size:12px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;margin-bottom:14px}
+.intro h1 {font-size:clamp(36px,4.25vw,60px);letter-spacing:-.055em;line-height:1.03}
+em {font-style:normal;color:var(--purple)}
+.intro p:last-of-type {font-size:17px;color:var(--text);margin-top:18px;max-width:min(53%,500px)}
+.traces {position:absolute;width:43%;height:auto;right:0;top:20%;stroke:none}
+.intake {padding:26px}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.slot h2,.lane b {display:flex;align-items:center;gap:10px}
+.letter {background:var(--mint);color:var(--teal);font:bold 14px/26px var(--mono);width:26px;text-align:center;border-radius:7px;flex:none}
+.incident .letter {color:var(--purple);background:var(--lav)}
+.drop {display:flex;flex-direction:column;background:#fafbfe;width:100%;height:166px;margin-top:16px;
+  border:1.5px dashed #969eb3;border-radius:12px;gap:3px;font-size:16px}
+.drop svg {background:var(--mint);color:var(--teal);width:42px;height:42px;padding:10px;border-radius:13px;margin-bottom:8px}
+.incident .drop svg {background:var(--lav);color:var(--purple)}
+.drop span {font-size:14px;color:var(--muted);font-weight:400}
+.drop:hover,.over,.ready {border-color:var(--purple);background:#f8f6ff}
+.ready {border-style:solid}
+.options {margin-top:24px;justify-content:space-between}
+.options button {height:44px;padding:0 20px}
+label {display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;cursor:pointer}
+input {width:17px;height:17px;margin:0}
+.demo {justify-content:center;margin:26px auto 16px;gap:6px;color:var(--text);font-size:14px}
+.demo>b {color:var(--ink)}
+.demo button {background:var(--lav);border:none;color:var(--purple);margin-left:10px;height:36px}
+.demo button:hover {background:#e2dcff}
+.demo svg {fill:currentColor;width:14px}
+.limits,#mode {text-align:center}
+.heading {margin:32px 0 22px;gap:14px}
+.tools,.filters,.host,.actions button:first-of-type {margin-left:auto}
+#source,#total {display:inline-block;background:#e9ebf2;color:var(--text);font-size:13px;padding:3px 9px;border-radius:7px;font-weight:600;letter-spacing:0}
+.sequence {padding:22px 26px 0}
+.title {gap:12px;flex-wrap:wrap}
+.legend {margin-left:auto;font-size:12px;color:var(--text);gap:6px}
+.legend i {width:10px;height:10px;background:#95e0cb;border-radius:3px;margin-left:10px}
+.legend i:nth-child(2) {background:#f690a3}
+.legend i:nth-child(3) {background:#ced3e3}
+#lanes {margin:24px 0 20px;display:grid;gap:10px}
+.lane {display:grid;grid-template-columns:179px repeat(12,minmax(0,1fr));align-items:center;gap:8px}
+.lane b {font-size:14px;gap:8px}
+.lane small,.host {color:var(--muted);font-size:13px;font-weight:500}
+.tile {position:relative;width:100%;height:36px;border:none;border-radius:7px;font:600 14px var(--mono);padding:0}
+.good {background:var(--mint);color:var(--teal)}
+.bad {background:var(--pink);color:var(--red)}
+.unknown {background:var(--soft);color:var(--text)}
+.tile[aria-pressed=true] {box-shadow:inset 0 0 0 1px currentColor}
+.tile[aria-current=true],.tile:hover {box-shadow:inset 0 0 0 2px currentColor}
+.tile:hover {background:var(--lav);color:var(--purple)}
+#finding {border-top:1px solid var(--line);padding:14px 0;font-size:14px;display:flex;align-items:center;gap:10px;font-weight:500;color:var(--text)}
+#finding.alert {color:var(--ink)}
+#finding.alert:before {content:'!';background:var(--pink);color:var(--red);font-weight:bold;font-size:13px;border-radius:50%;text-align:center;line-height:20px;width:20px;flex:none}
+.workspace {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);align-items:start;gap:20px;margin-top:20px}
+.routes {overflow:hidden}
+.routes .title {padding:19px 22px}
+#total {margin-left:5px;padding:2px 7px}
+select {padding:0 8px;height:34px;font-size:13px;color:var(--text);font-weight:500}
+.grid {display:grid;grid-template-columns:1.25fr 1fr 1.5fr 1fr;gap:12px;text-align:left;width:100%;align-items:center;padding:0 22px}
+.grid>* {min-width:0}
+.grid>*:last-child {text-align:right}
+.labels {background:#f7f8fb;color:var(--muted);font-size:12px;font-weight:600;height:36px}
+.route {height:auto;min-height:54px;border:none;border-top:1px solid #edf0f5;border-radius:0;font:600 14px var(--mono)}
+.route:hover {border-color:var(--line)}
+.route[aria-pressed=true] {box-shadow:inset 3px 0 var(--purple);background:#f4f2ff}
+.route:focus-visible {outline-offset:-3px}
+.identity small,.method {margin-left:8px;color:var(--muted);font:12px var(--mono)}
+.pill {padding:3px 8px;border-radius:6px;font:600 12px/1.55 Arial,sans-serif;width:fit-content;color:var(--muted)}
+.rose {background:var(--pink);color:var(--red)}
+.gold {background:#fff1cd;color:#885100}
+.lilac {background:var(--lav);color:var(--purple)}
+.teal {background:var(--mint);color:var(--teal)}
+.bars {display:grid;grid-template-columns:100%;gap:4px}
+.bars i {display:block;border-radius:3px;height:6px;background:#2eb496}
+.bars i+i {background:#806aeb}
+.delta {font-size:13px;font-weight:500}
+#detail {padding:22px;position:sticky;top:12px}
+#detail h2 {font:700 21px var(--mono)}
+.method {margin:0;background:var(--soft);padding:3px 6px;border-radius:5px}
+.tags {flex-wrap:wrap;margin-top:12px;gap:6px}
+.metrics {border-collapse:collapse;font-size:14px;color:var(--text);width:100%;margin:12px 0 20px}
+.metrics th {font-weight:500;text-align:left}
+.metrics td,.metrics th:not(:first-child) {text-align:right;font-weight:600;color:var(--ink);padding:4px 0 4px 7px}
+.metrics th:nth-child(2) {color:var(--teal)}
+.metrics th:nth-child(3) {color:var(--purple)}
+.estimate,.unmatched {margin-top:7px;line-height:1.4;font-size:13px}
+.unmatched {color:var(--red)}
+.evidence {margin:14px 0 6px;font:13px var(--mono)}
+.pair-line {display:grid;grid-template-columns:36px 1fr 1fr;align-items:center;text-align:center;border-top:1px solid var(--line);padding:9px 0}
+.pair-line.chosen {background:#f4f2ff;box-shadow:inset 3px 0 var(--purple);border-radius:5px}
+.ordinal {color:var(--muted);font-size:12px}
+.pair-cell {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 7px}
+.pair-cell+.pair-cell {border-left:1px solid var(--line)}
+.pair-cell small {width:100%;font-size:12px;color:var(--text)}
+.pair-cell b {padding:3px 6px;border-radius:5px}
+.pair-cell .side {font-weight:bold;color:var(--teal)}
+.pair-cell:last-child .side {color:var(--purple)}
+.empty-cell {width:100%;font:13px Arial,sans-serif;color:var(--muted)}
+.pairs {justify-content:center;font-size:13px}
+.pairs button {font-size:21px}
+.path {background:var(--soft);padding:10px;display:block;overflow-wrap:anywhere;border-radius:8px}
+.reveal {color:var(--purple);font-size:13px;padding:0;margin-top:4px}
+#mode {margin:22px 0 38px}
+.empty {color:var(--muted);padding:28px 10px;text-align:center}
+#steps,#pages {display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--text)}
+#pages {border-top:1px solid var(--line);padding:6px}
+#steps button,#pages button {font-size:21px;height:32px}
+dialog {width:min(610px,94vw);color:var(--ink);max-height:90vh;padding:30px}
+dialog::backdrop {background:#14133166}
+dialog h2 {font-size:23px;margin-bottom:16px}
+dialog h3 {margin-top:24px}
+dialog p {margin:9px 0;color:var(--text)}
+.close {position:absolute;right:16px;top:16px}
+dialog label {margin-top:20px}
+textarea {width:100%;resize:vertical;font:13px/1.55 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;margin:15px 0;height:32vh}
+#feedback {font-size:13px;color:var(--teal)}
+@media(max-width:1100px) {
+  .workspace {grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);gap:12px}
+  .grid {grid-template-columns:1.15fr 1fr 1fr 1fr;gap:6px;padding:0 14px}
+  .identity small {display:block;margin:3px 0 0}
+  .routes .title,#detail {padding:15px}
+  .lane {grid-template-columns:173px repeat(12,minmax(0,1fr));gap:5px}
+  .metrics {font-size:13px}
+}
+@media(max-width:820px) {
+  .workspace {grid-template-columns:1fr}
+  #detail {position:static}
+  #guide span,.privacy {display:none}
+  .intro p:last-of-type {max-width:64%}
+  .traces {width:36%;top:30%}
+}
+@media(max-width:700px) {
+  .wrap {width:92%}
+  nav {height:60px;gap:4px}
+  nav button.quiet {padding:0 5px}
+  .brand {font-size:20px}
+  .brand svg {width:30px;height:30px}
+  .intro {margin:30px 0 22px}
+  .intro h1 {font-size:40px}
+  .intro p:last-of-type {max-width:100%;font-size:15px;margin-top:14px}
+  .traces,.demo span {display:none}
+  .intake,.sequence,dialog {padding:18px}
+  .pair {grid-template-columns:1fr;gap:16px}
+  .drop {height:96px;font-size:14px;margin-top:10px}
+  .drop svg {display:none}
+  .options,.heading {flex-wrap:wrap}
+  .options {gap:18px;margin-top:18px}
+  .options button,.tools {width:100%}
+  .tools button {flex:1;padding:0 4px}
+  .tools .primary {flex:1.3}
+  .heading {margin:24px 0 16px}
+  h1 {font-size:27px}
+  h2 {font-size:16px}
+  .sequence {padding-bottom:0}
+  .legend {width:100%;order:3;margin-left:-10px}
+  #lanes {margin:14px 0}
+  .lane {grid-template-columns:26px repeat(5,minmax(0,1fr));gap:5px}
+  .lane b,.lane small {font-size:0;gap:0}
+  .tile {font-size:12px;height:34px}
+  #steps {margin-left:auto;font-size:12px}
+  #steps button {padding:0 6px}
+  #finding {font-size:13px}
+  #detail {scroll-margin:10px}
+  .metrics {margin:10px 0 16px}
+  .filters {gap:4px;margin-left:0}
+  select {padding:0 4px;font-size:12px}
+  .grid {padding:0 9px;grid-template-columns:.94fr 1.18fr .87fr 1.06fr;gap:4px}
+  .delta,.labels,.pill {font-size:12px}
+  .pill {padding:3px 4px;overflow-wrap:anywhere}
+  .identity small {font-size:11px}
+  .delta {overflow-wrap:anywhere}
+  dialog h2 {font-size:20px}
+  .close {right:5px;top:9px}
+}
+.ruler {color:var(--muted);font:12px var(--mono);text-align:center}
+.ruler span:first-child {text-align:left;font:12px Arial,sans-serif}
+#search {width:86px;height:34px;border:1px solid #aeb5c8;border-radius:9px;padding:0 6px;font-size:13px}
+#search::placeholder {color:var(--muted)}
+.filters {flex-wrap:wrap}
+@media(max-width:700px) {
+  .ruler span:first-child {font-size:0}
+  .ruler span:first-child::after {content:'#';font-size:12px}
+  #search {width:72px}
+}
+.sr,.skip:not(:focus) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus {display:block;text-align:center;padding:10px;background:var(--lav)}
+#lang {font:600 13px var(--mono);color:var(--ink);margin-left:6px}
+footer {margin:20px auto;color:var(--muted);font:12px var(--mono);text-align:center}
+main:focus,#detail:focus {outline:none}
+#detail:focus-visible {outline:2px solid var(--purple)}
+#skipped {font-size:14px;border-top:1px solid var(--line);padding:10px 0;color:var(--text)}
+.gap {display:grid;text-align:center;place-items:center;height:36px;background:var(--soft);border-radius:8px;color:var(--text)}
+#matching {margin:16px 2px;justify-content:space-between;flex-wrap:wrap}
+#matching label {font-weight:600}
+#variance {color:var(--text);font-size:13px}
+#rematch {appearance:none;width:36px;height:22px;border-radius:15px;background:#737e96;cursor:pointer;flex:none}
+#rematch:checked {background:var(--purple)}
+#rematch:before {content:'';display:block;width:16px;height:16px;border-radius:50%;background:white;margin:3px}
+#rematch:checked:before {margin-left:17px}
+#rematch:disabled {opacity:.6;cursor:default}
+#rematch:disabled + span {color:var(--muted)}
+#detail h3 {border-top:1px solid var(--line);padding-top:16px}
+#detail[hidden] {position:static}
+#detail .path {margin-top:6px}
+.tags:empty {display:none}
+#pages button,#steps button,.pairs button {min-width:32px}
+#steps,#pages,.pairs {font-variant-numeric:tabular-nums}
+#detail .small:last-child {margin-top:16px}
+.delta {overflow-wrap:anywhere}
+.grid .identity {overflow-wrap:anywhere}
+@media(min-width:701px) and (max-width:820px) {
+  .lane {grid-template-columns:144px repeat(12,minmax(0,1fr));gap:4px}
+  .lane b {font-size:12px;gap:4px}
+  .ruler,.lane small {font-size:10px}
+  .tile {font-size:12px}
+  .pair-cell small {width:auto}
+}
+@media(max-width:700px) {
+  .demo {flex-wrap:wrap}
+  .demo button {margin-left:0}
+  .heading,.actions {flex-wrap:wrap}
+  #detail {padding:16px}
+  .intro h1 {font-size:clamp(30px,8.5vw,41px)}
+  .sequence .title {gap:6px}
+  #matching {padding-left:4px}
+  #variance {font-size:12px}
+  #steps {flex-wrap:wrap}
+  #feedback:empty {display:none}
+  .route {font-size:13px}
+  .lane small {display:none}
+  .metrics {font-size:12px}
+  .grid .labels {line-height:1.2}
+  .grid .pill {white-space:normal}
+  #open-report span {display:none}
+  nav.wrap {gap:4px}
+}
+@media(max-width:395px) {
+  .pill,.grid.labels,.delta {font-size:11px}
+  .pair-cell {gap:4px;font-size:12px}
+  .filters {width:100%}
+  .filters select {max-width:108px;padding:0 2px}
+  dialog label {flex-wrap:wrap}
+  #format {width:100%}
+}
+@media(forced-colors:active) {
+  #rematch {appearance:auto}
+  #rematch:before {display:none}
+  .route[aria-pressed=true],.tile[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
+  .pair-line.chosen,.tile[aria-current=true] {border:2px solid Highlight}
+  .bars i {border:2px solid CanvasText}
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main" data-es="Saltar al contenido">Skip to content</a>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="lock" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 2.5M12 17v-.2"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M3 19V5q0-1 1-1h5l3 3h7q1 0 1 1v2M3 19l3-9h16l-3 9z"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v4h16v-4M7 9l5-5 5 5M12 4v11"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="times" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap row">
+      <div class="brand row"><svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56" fill="none" role="img" aria-label="Harpair">
+  <rect x="1" y="1" width="54" height="54" rx="15" fill="#171c34"/>
+  <path d="M12 19h8c8 0 8 18 16 18h8" stroke="#ad9aff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M12 37h8c8 0 8-18 16-18h8" stroke="#64ebcc" stroke-width="6" stroke-linecap="round"/>
+</svg>
+Harpair</div>
+      <span class="privacy row"><svg><use href="#lock"/></svg><span data-es="Procesamiento local">Local processing</span></span>
+      <button id="open-report" class="quiet"><svg><use href="#open"/></svg><span data-es="Abrir informe">Open report</span></button>
+      <input hidden type="file" id="report-file" accept=".json,application/json">
+      <button id="guide" class="quiet" aria-label="How it works"><svg><use href="#help"/></svg><span data-es="Ayuda">How it works</span></button>
+      <select id="lang" aria-label="Language / Idioma">
+        <option value="en" lang="en">EN</option>
+        <option value="es" lang="es">ES</option>
+      </select>
+    </nav>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="announce" class="sr" role="status" aria-atomic="true"></div>
+    <noscript>Enable JavaScript to compare captures locally. Activa JavaScript para comparar las capturas en este dispositivo.</noscript>
+    <p id="error" role="alert" hidden></p>
+    <section id="start">
+      <div class="intro">
+        <p class="eyebrow" data-es="Comparador de archivos HAR">Offline HAR comparison</p>
+        <h1><span data-es="Encuentra la petición">Find the request</span><br><span data-es="que">that</span> <em data-es="cambió.">changed.</em></h1>
+        <p data-es="Compara una sesión que funcionó con otra que falló. Comparte las diferencias sin enviar las capturas originales.">Compare a working session with a failing one. Share the differences without sending your original network captures.</p>
+        <svg class="traces" viewBox="0 0 420 150" aria-hidden="true" fill="none">
+          <defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.2" fill="#ccd1e0"/></pattern></defs>
+          <rect width="420" height="150" fill="url(#grid)"/>
+          <g stroke-width="4" stroke-linecap="round">
+            <path d="M20 50H130C174 50 173 110 218 110H397" stroke="#008b73"/>
+            <path d="M20 110H130C174 110 173 50 218 50H397" stroke="#6451d7"/>
+          </g>
+          <g stroke-width="4" fill="white">
+            <path d="M62 50h48m138 60h38m48 0h44" stroke="#bcebe2" stroke-width="16" stroke-linecap="round"/>
+            <path d="M62 110h48m138-60h38" stroke="#d7d1ff" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="20" cy="50" r="7" stroke="#008b73"/><circle cx="20" cy="110" r="7" stroke="#6451d7"/>
+            <circle cx="357" cy="50" r="24" stroke="#fff" fill="#ffdfdf"/>
+            <circle cx="357" cy="50" r="15" fill="#ce3650" stroke="#ce3650"/>
+            <path d="M357 42v9m0 7v-.5" stroke="white" stroke-linecap="round" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card intake">
+        <div class="pair">
+          <div class="slot">
+            <h2><span class="letter">A</span><span data-es="Referencia">Baseline</span></h2>
+            <input id="a-file" type="file" hidden accept=".har,.json,application/json">
+            <button class="drop" id="a"><svg><use href="#upload"/></svg><b>Choose baseline HAR</b><span>or drop a file here</span></button>
+          </div>
+          <div class="slot incident">
+            <h2><span class="letter">B</span><span data-es="Incidencia">Incident</span></h2>
+            <input id="b-file" type="file" hidden accept=".har,.json,application/json">
+            <button class="drop" id="b"><svg><use href="#upload"/></svg><b>Choose incident HAR</b><span>or drop a file here</span></button>
+          </div>
+        </div>
+        <div class="row options">
+          <label><input id="exact" type="checkbox"><span data-es="Distinguir parámetros de consulta">Include query strings in matching</span></label>
+          <button class="primary" id="compare" disabled><span data-es="Comparar capturas">Compare captures</span><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="demo row">
+        <b data-es="¿No tienes archivos?">No files handy?</b> <span data-es="Investiga un fallo de pago simulado.">Explore a simulated checkout failure.</span>
+        <button id="demo"><svg><use href="#play"/></svg><b data-es="Probar demo">Try demo</b></button>
+      </div>
+      <p class="small limits" data-es="Hasta 20 MiB y 10.000 entradas por archivo. Solo se analizan peticiones HTTP(S). Sin envíos ni analítica.">Up to 20 MiB and 10,000 entries per file. Only HTTP(S) requests are analyzed. No uploads or analytics.</p>
+    </section>
+    <section id="results" hidden>
+      <div class="row heading">
+        <h1 tabindex="-1" data-es="Comparación">Comparison</h1><span id="source"></span>
+        <div class="row tools">
+          <button id="new"><svg><use href="#plus"/></svg><span data-es="Nuevo par">New pair</span></button>
+          <button id="export" class="primary"><svg><use href="#down"/></svg><span data-es="Exportar">Export report</span></button>
+        </div>
+      </div>
+      <div class="card sequence">
+        <div class="row title">
+          <h2 data-es="Secuencia de peticiones">Request sequence</h2>
+          <div class="legend row"><i></i>100–399 <i></i>400–599 <i></i><span data-es="Desconocido">Unknown</span></div>
+          <div id="steps"></div>
+        </div>
+        <div id="lanes"></div>
+        <div id="finding" role="status"></div>
+        <p id="skipped" hidden></p>
+      </div>
+      <div id="matching" class="row">
+        <label><input id="rematch" type="checkbox" role="switch"><span data-es="Distinguir parámetros de consulta">Match query strings</span></label>
+        <span id="variance"></span>
+      </div>
+      <div class="workspace">
+        <div class="card routes">
+          <div class="row title">
+            <h2><span data-es="Rutas">Routes</span> <span id="total"></span></h2>
+            <div class="row filters">
+              <input type="search" aria-label="Find route by ID" placeholder="Find ID" maxlength="6" id="search" autocomplete="off" spellcheck="false">
+              <select aria-label="Filter routes" id="filter">
+                <option value="all" data-es="Todas">All routes</option>
+                <option value="flag" data-es="Con señales">With signals</option>
+                <option value="error" data-es="Errores en B">B errors</option>
+                <option value="slow" data-es="Más lentas">Slower</option>
+                <option value="variants" data-es="Consultas distintas">Query variants</option>
+                <option value="repeat" data-es="Repetidas">Repeated</option>
+                <option value="diff" data-es="Nuevas o ausentes">Added or missing</option>
+              </select>
+              <select aria-label="Sort routes" id="sort">
+                <option value="priority" data-es="Prioridad">Priority</option>
+                <option value="id" data-es="ID de ruta">Route ID</option>
+                <option value="delta" data-es="Mayor Δ">Largest Δ</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid labels"><span data-es="Ruta">Route</span><span data-es="Señal">Signal</span><span data-es="Mediana">Median time</span><span data-es="Cambio">Delta</span></div>
+          <div id="list"></div>
+          <div id="pages"></div>
+        </div>
+        <aside class="card" id="detail" tabindex="-1" aria-label="Route detail"></aside>
+      </div>
+      <p id="mode" class="small"></p>
+    </section>
+  </main>
+  <footer>Harpair · 0.2.0</footer>
+  <dialog id="help-box" aria-labelledby="help-title">
+    <button class="close quiet" aria-label="Close"><svg><use href="#times"/></svg></button>
+    <h2 id="help-title" data-es="Cómo funciona">How it works</h2>
+    <h3 data-es="1 · Graba la misma operación dos veces">1 · Record the same action twice</h3>
+    <p data-es="En las herramientas de desarrollo, abre Red y borra el registro. Reproduce una operación correcta y exporta un HAR. Repite con el fallo. Conserva los dos archivos en privado. Las entradas no HTTP compatibles se marcan con una raya.">In Developer Tools → Network, clear the log, reproduce a successful action and export a HAR. Repeat for the failure. Keep both files private. A dash marks supported non-HTTP entries.</p>
+    <h3 data-es="2 · Comprueba la evidencia">2 · Check the evidence</h3>
+    <p data-es="Se agrupa por método, origen y ruta. Activa la comparación de parámetros para separar consultas distintas. Los ID pueden cambiar al hacerlo. Las columnas indican posiciones originales, no parejas.">Groups use method, origin and path. Enable query matching to distinguish different parameters. Route IDs can change with this setting. Sequence columns show file positions, not matched pairs.</p>
+    <p data-es="Si una ruta se repite, se compara por orden. Si las cantidades difieren, los estados ayudan a estimar las parejas. Una repetición no demuestra un reintento. Los tiempos ausentes se excluyen. La espera es la fase wait del HAR.">Repeated requests pair by order. When counts differ, status codes help estimate the pairing. Repetition does not prove a retry. Missing timings are excluded. Wait is the HAR wait phase.</p>
+    <p data-es="Un error nuevo indica un cambio de 100–399 a 400–599. Una ruta más lenta tarda al menos 200 ms más y 1,5 veces la mediana de A.">A new error is a change from 100–399 to 400–599. A slower route takes at least 200 ms longer and at least 1.5 times the baseline median.</p>
+    <h3 data-es="3 · Revisa antes de compartir">3 · Review before sharing</h3>
+    <p data-es="Comparte Markdown o abre el JSON con Abrir informe. Los archivos se procesan aquí. En la web, el proveedor recibe la visita inicial y tu IP. El informe conserva patrones y tiempos que pueden identificar tu actividad. La validación no certifica autenticidad.">Export Markdown or reopen JSON with Open report. Files are processed here. On the web the host receives the initial visit and your IP address. Reports still expose activity patterns and timings. Validation cannot prove authenticity.</p>
+  </dialog>
+  <dialog id="export-box" aria-labelledby="export-title">
+    <button class="close quiet" aria-label="Close"><svg><use href="#times"/></svg></button>
+    <h2 id="export-title" data-es="Revisa el informe">Review your report</h2>
+    <p data-es="Incluye todas las rutas del modo elegido, aunque uses filtros. Se excluyen URL, nombres de archivo, cabeceras y cuerpos. Los patrones y tiempos aún pueden identificar tu servicio.">All routes for the selected mode are included, even when filtered. URLs, filenames, headers and bodies stay out. Patterns and timings may still identify your service.</p>
+    <label><span data-es="Formato">Format</span>
+      <select id="format"><option value="md" data-es="Markdown · ticket o chat">Markdown · issue or chat</option><option value="json" data-es="JSON · abrir en Harpair">JSON · reopen in Harpair</option></select>
+    </label>
+    <textarea readonly aria-label="Report preview" spellcheck="false" autocomplete="off"></textarea>
+    <div class="row actions">
+      <span role="status" id="feedback"></span>
+      <button id="copy" data-es="Copiar">Copy</button>
+      <button class="primary" id="download"><svg><use href="#down"/></svg><span data-es="Descargar">Download</span></button>
+    </div>
+  </dialog>
+  <script>'use strict';
+(() => {
+const demoFiles = ["{\"log\":{\"version\":\"1.2\",\"creator\":{\"name\":\"Fictional checkout\",\"version\":\"1\"},\"entries\":[{\"startedDateTime\":\"2025-01-01T00:00:00.000Z\",\"time\":146,\"request\":{\"method\":\"GET\",\"url\":\"https://store.example.test/checkout\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":111,\"receive\":34}},{\"startedDateTime\":\"2025-01-01T00:00:00.156Z\",\"time\":58,\"request\":{\"method\":\"GET\",\"url\":\"https://static.example.test/styles.css\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":21,\"receive\":36}},{\"startedDateTime\":\"2025-01-01T00:00:00.224Z\",\"time\":127,\"request\":{\"method\":\"GET\",\"url\":\"https://static.example.test/cart.js\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":40,\"receive\":86}},{\"startedDateTime\":\"2025-01-01T00:00:00.361Z\",\"time\":210,\"request\":{\"method\":\"GET\",\"url\":\"https://api.example.test/cart?id=alpha\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[{\"name\":\"id\",\"value\":\"alpha\"}],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":166,\"receive\":43}},{\"startedDateTime\":\"2025-01-01T00:00:00.581Z\",\"time\":310,\"request\":{\"method\":\"POST\",\"url\":\"https://api.example.test/shipping\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":285,\"receive\":24}},{\"startedDateTime\":\"2025-01-01T00:00:00.901Z\",\"time\":92,\"request\":{\"method\":\"GET\",\"url\":\"https://api.example.test/tax\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":82,\"receive\":9}},{\"startedDateTime\":\"2025-01-01T00:00:01.003Z\",\"time\":180,\"request\":{\"method\":\"POST\",\"url\":\"https://api.example.test/payment\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":140,\"receive\":39}},{\"startedDateTime\":\"2025-01-01T00:00:01.193Z\",\"time\":287,\"request\":{\"method\":\"GET\",\"url\":\"https://api.example.test/receipt\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":244,\"receive\":42}},{\"startedDateTime\":\"2025-01-01T00:00:01.490Z\",\"time\":76,\"request\":{\"method\":\"POST\",\"url\":\"https://store.example.test/event\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":204,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":75,\"receive\":0}}]}}","{\"log\":{\"version\":\"1.2\",\"creator\":{\"name\":\"Fictional checkout\",\"version\":\"1\"},\"entries\":[{\"startedDateTime\":\"2025-01-02T00:00:00.000Z\",\"time\":161,\"request\":{\"method\":\"GET\",\"url\":\"https://store.example.test/checkout\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":111,\"receive\":49}},{\"startedDateTime\":\"2025-01-02T00:00:00.171Z\",\"time\":58,\"request\":{\"method\":\"GET\",\"url\":\"https://static.example.test/styles.css\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":21,\"receive\":36}},{\"startedDateTime\":\"2025-01-02T00:00:00.239Z\",\"time\":104,\"request\":{\"method\":\"GET\",\"url\":\"https://static.example.test/cart.js\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":40,\"receive\":63}},{\"startedDateTime\":\"2025-01-02T00:00:00.353Z\",\"time\":650,\"request\":{\"method\":\"GET\",\"url\":\"https://api.example.test/cart?id=beta\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[{\"name\":\"id\",\"value\":\"beta\"}],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":602,\"receive\":47}},{\"startedDateTime\":\"2025-01-02T00:00:01.013Z\",\"time\":332,\"request\":{\"method\":\"POST\",\"url\":\"https://api.example.test/shipping\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":285,\"receive\":46}},{\"startedDateTime\":\"2025-01-02T00:00:01.355Z\",\"time\":92,\"request\":{\"method\":\"GET\",\"url\":\"https://api.example.test/tax\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":82,\"receive\":9}},{\"startedDateTime\":\"2025-01-02T00:00:01.457Z\",\"time\":1280,\"request\":{\"method\":\"POST\",\"url\":\"https://api.example.test/payment\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":503,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":1230,\"receive\":49}},{\"startedDateTime\":\"2025-01-02T00:00:02.747Z\",\"time\":1120,\"request\":{\"method\":\"POST\",\"url\":\"https://api.example.test/payment\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":503,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":1080,\"receive\":39}},{\"startedDateTime\":\"2025-01-02T00:00:03.877Z\",\"time\":240,\"request\":{\"method\":\"GET\",\"url\":\"https://api.example.test/health\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":200,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":197,\"receive\":42}},{\"startedDateTime\":\"2025-01-02T00:00:04.127Z\",\"time\":76,\"request\":{\"method\":\"POST\",\"url\":\"https://store.example.test/event\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"queryString\":[],\"headersSize\":-1,\"bodySize\":0},\"response\":{\"status\":204,\"statusText\":\"\",\"httpVersion\":\"HTTP/2\",\"cookies\":[],\"headers\":[],\"content\":{\"size\":0,\"mimeType\":\"application/octet-stream\"},\"redirectURL\":\"\",\"headersSize\":-1,\"bodySize\":0},\"cache\":{},\"timings\":{\"send\":1,\"wait\":75,\"receive\":0}}]}}"];
+// Treat every input as private. Only the closed report schema may cross the
+// sharing boundary. In particular, never spread HAR objects into a report.
+const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_ENTRIES = 10_000;
+const MAX_MS = 3_600_000;
+const METHODS = new Set([
+  'GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'CONNECT', 'OPTIONS', 'TRACE', 'PATCH',
+]);
+// Browser exports can interleave these resources with HTTP exchanges. Keep
+// their positions but never their protocols, messages, URLs or measurements.
+const SKIP_PROTOCOLS = new Set([
+  'data:', 'blob:', 'file:', 'filesystem:', 'ws:', 'wss:', 'ftp:', 'about:',
+  'chrome:', 'chrome-untrusted:', 'chrome-extension:', 'moz-extension:',
+  'resource:', 'edge:', 'devtools:', 'safari-web-extension:',
+]);
+const captures = new WeakMap();
+
+class InputError extends Error {}
+
+function readJSON(text) {
+  if (typeof text !== 'string') throw new InputError('Expected JSON text.');
+  if (text.length > MAX_BYTES || new TextEncoder().encode(text).length > MAX_BYTES) {
+    throw new InputError('File exceeds the 20 MiB limit.');
+  }
+  try {
+    // TextDecoder strips an initial UTF-8 BOM, but callers using readFile
+    // directly may still have one. Count it toward the limit before removal.
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    // Native parser messages may quote the contents of the private file.
+    throw new InputError('Invalid JSON. Check the file format and encoding.');
+  }
+}
+
+function validStatus(value) {
+  return Number.isInteger(value) && value >= 100 && value <= 599;
+}
+
+function milliseconds(value) {
+  return Number.isFinite(value) && value >= 0 && value <= MAX_MS
+    ? Math.round(value) || 0
+    : null;
+}
+
+function readEntry(entry, index) {
+  const { method, url } = entry?.request ?? {};
+  let parsed;
+  try {
+    // URL alone accepts e.g. "https:example.com" and backslash separators.
+    if (typeof url !== 'string' || !/^[a-z][a-z0-9+.-]*:\S/i.test(url)
+        || /[\x00-\x1f\x7f]/.test(url)) {
+      throw new Error();
+    }
+    parsed = new URL(url);
+    if (['http:', 'https:', 'ws:', 'wss:', 'ftp:'].includes(parsed.protocol)
+        && (!/^[a-z]+:\/\/[^/?#\s]/i.test(url) || url.includes('\\'))) {
+      throw new Error();
+    }
+    if (SKIP_PROTOCOLS.has(parsed.protocol)) return null;
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error();
+  } catch {
+    throw new InputError(`Entry ${index + 1} needs an absolute HTTP or HTTPS URL.`);
+  }
+  if (typeof method !== 'string' || !/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(method)) {
+    throw new InputError(`Entry ${index + 1} needs an HTTP method.`);
+  }
+
+  const status = entry.response?.status;
+  return {
+    method,
+    origin: parsed.origin,
+    path: parsed.pathname,
+    query: parsed.search,
+    status: validStatus(status) ? status : 0,
+    ms: milliseconds(entry.time),
+    wait: milliseconds(entry.timings?.wait),
+  };
+}
+
+function skippedCount(rows) {
+  return rows.reduce((count, row) => count + Number(row === null), 0);
+}
+
+function parseHar(text) {
+  const entries = readJSON(text)?.log?.entries;
+  if (!Array.isArray(entries) || !entries.length) {
+    throw new InputError('Expected a HAR file with a non-empty log.entries array.');
+  }
+  if (entries.length > MAX_ENTRIES) {
+    throw new InputError('Capture exceeds the 10,000 request limit.');
+  }
+  const rows = entries.map(readEntry);
+  const skipped = skippedCount(rows);
+  if (skipped === rows.length) throw new InputError('Capture has no HTTP or HTTPS requests.');
+  // An opaque handle prevents accidental serialization of private URLs.
+  const handle = Object.freeze({ count: rows.length - skipped, skipped });
+  captures.set(handle, rows);
+  return handle;
+}
+
+function allocate(ids, key) {
+  if (!ids.has(key)) ids.set(key, ids.size + 1);
+  return ids.get(key);
+}
+
+function compare(a, b, { exact = false } = {}) {
+  if (!captures.has(a) || !captures.has(b) || typeof exact !== 'boolean') {
+    throw new InputError('Expected two parsed captures and a boolean matching mode.');
+  }
+  const hosts = new Map();
+  const routes = new Map();
+  const lookup = new Map();
+
+  function project(row) {
+    if (row === null) return null;
+    const { method, origin, path, query, status, ms, wait } = row;
+    const host = allocate(hosts, origin);
+    const label = origin + path;
+    // The method is a token and URL.pathname escapes '?'. No ambiguity at
+    // either boundary. Unknown methods still get distinct local identities.
+    const route = allocate(routes, method + ' ' + label + (exact ? query : ''));
+    lookup.set(route, label);
+    return {
+      route, host,
+      method: METHODS.has(method) ? method : 'OTHER',
+      status, ms, wait,
+    };
+  }
+
+  const report = {
+    version: a.skipped || b.skipped ? 2 : 1,
+    exact,
+    a: captures.get(a).map(project),
+    b: captures.get(b).map(project),
+  };
+  return { report, lookup };
+}
+
+const REPORT_KEYS = ['version', 'exact', 'a', 'b'];
+const ROW_KEYS = ['route', 'host', 'method', 'status', 'ms', 'wait'];
+
+function hasShape(obj, keys) {
+  return obj !== null && typeof obj === 'object'
+    && Object.getPrototypeOf(obj) === Object.prototype
+    && Reflect.ownKeys(obj).length === keys.length
+    && keys.every(key => Object.hasOwn(obj, key));
+}
+
+function integer(value, min, max) {
+  return Number.isInteger(value) && value >= min && value <= max && !Object.is(value, -0);
+}
+
+function validTime(value) {
+  return value === null || integer(value, 0, MAX_MS);
+}
+
+// This checks structure and internal consistency, not authenticity.
+function validateReport(report) {
+  if (!hasShape(report, REPORT_KEYS) || ![1, 2].includes(report.version) || typeof report.exact !== 'boolean') {
+    throw new InputError('Expected a Harpair v1 or v2 report.');
+  }
+  // Encounter order is always all of A, then all of B.
+  const routes = [];
+  let hosts = 0;
+  let mixed = false;
+  for (const rows of [report.a, report.b]) {
+    if (!Array.isArray(rows) || !rows.length || rows.length > MAX_ENTRIES
+        || Reflect.ownKeys(rows).length !== rows.length + 1) {
+      throw new InputError('Invalid report request list.');
+    }
+    let skipped = 0;
+    for (const row of rows) {
+      if (row === null) {
+        skipped++;
+        continue;
+      }
+      if (!hasShape(row, ROW_KEYS)
+          || !integer(row.route, 1, routes.length + 1)
+          || !integer(row.host, 1, hosts + 1)
+          || !(METHODS.has(row.method) || row.method === 'OTHER')
+          || !(validStatus(row.status) || Object.is(row.status, 0))
+          || !validTime(row.ms) || !validTime(row.wait)) {
+        throw new InputError('Invalid report request fields.');
+      }
+      const previous = routes[row.route - 1];
+      if (!previous) {
+        routes.push(row);
+        hosts = Math.max(hosts, row.host);
+      } else if (row.host !== previous.host || row.method !== previous.method) {
+        throw new InputError('Inconsistent route identity in report.');
+      }
+    }
+    if (skipped === rows.length) throw new InputError('Invalid report request list.');
+    if (skipped > 0) mixed = true;
+  }
+  // One portable representation per input. Old readers still accept every
+  // comparison that has no gaps. A v1 reader must never see a null slot.
+  if (mixed !== (report.version === 2)) throw new InputError('Invalid report request list.');
+  return report;
+}
+
+function parseReport(text) {
+  const report = validateReport(readJSON(text));
+  // JSON.parse silently discards duplicate keys. Require a byte-for-byte
+  // re-encoding (apart from line endings) to catch hidden or overwritten data.
+  const normalized = text.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n').replace(/\n$/, '');
+  const keys = [...REPORT_KEYS, ...ROW_KEYS];
+  if (normalized !== JSON.stringify(report, keys)
+      && normalized !== JSON.stringify(report, keys, 2)) {
+    throw new InputError('Unexpected report encoding. Use an unedited Harpair JSON export.');
+  }
+  return report;
+}
+
+// Inputs are already projected rows for ONE route. Never reorder either trace
+// or use durations to match requests: latency is one of the signals we measure.
+function sameKnownStatus(a, b) {
+  return a.status !== 0 && a.status === b.status;
+}
+
+// For highly imbalanced traces, keep a matching prefix and suffix. Pair the
+// remaining middle by position. This deliberately does not claim optimality.
+function anchoredOffsets(short, long, extra) {
+  let start = 0;
+  let end = short.length;
+  while (start < end && sameKnownStatus(short[start], long[start])) start++;
+  while (end > start && sameKnownStatus(short[end - 1], long[end - 1 + extra])) end--;
+  return short.map((_, i) => i >= end ? extra : 0);
+}
+
+// Map every request in the shorter trace to one request in the longer trace.
+// Only the excess can be unpaired. Maximize the number of known equal statuses.
+// score[i, j] is the best remaining score after pairing i and skipping j rows.
+// Walking forward, prefer pairing now over an equally good later match.
+function bestOffsets(short, long, extra) {
+  const width = extra + 1;
+  const score = new Uint16Array((short.length + 1) * width);
+  for (let i = short.length - 1; i >= 0; i--) {
+    for (let j = extra; j >= 0; j--) {
+      const k = i * width + j;
+      const match = score[k + width] + Number(sameKnownStatus(short[i], long[i + j]));
+      score[k] = j === extra ? match : Math.max(match, score[k + 1]);
+    }
+  }
+
+  let ambiguous = false;
+  let j = 0;
+  const offsets = short.map((row, i) => {
+    while (j < extra) {
+      const k = i * width + j;
+      const match = score[k + width] + Number(sameKnownStatus(row, long[i + j]));
+      if (match >= score[k + 1]) {
+        if (match === score[k + 1]) ambiguous = true;
+        break;
+      }
+      j++;
+    }
+    return j;
+  });
+  return { offsets, ambiguous };
+}
+
+// "ambiguous" describes tied scores or the fallback, not factual certainty.
+// Even a unique best alignment cannot identify a user's actions or retries.
+function pairOccurrences(a, b) {
+  const swap = a.length > b.length;
+  const short = swap ? b : a;
+  const long = swap ? a : b;
+  const extra = long.length - short.length;
+  if (!extra || !short.length) {
+    const pairs = long.map((_, i) => ({ a: a[i] ?? null, b: b[i] ?? null }));
+    return { pairs, mode: 'ordinal', ambiguous: false };
+  }
+
+  // Cap the sum across all routes at 64 cells per input row. With two
+  // 10,000-row inputs this is at most 2,560,000 bytes for the score tables.
+  const cells = (short.length + 1) * (extra + 1);
+  const fallback = cells > 64 * (a.length + b.length);
+  const { offsets, ambiguous } = fallback
+    ? { offsets: anchoredOffsets(short, long, extra), ambiguous: true }
+    : bestOffsets(short, long, extra);
+  let i = 0;
+  const pairs = long.map((row, k) => {
+    const partner = i < short.length && i + offsets[i] === k ? short[i++] : null;
+    return swap ? { a: row, b: partner } : { a: partner, b: row };
+  });
+  return { pairs, mode: fallback ? 'fallback' : 'aligned', ambiguous };
+}
+
+
+
+
+function alias(id, prefix = 'R') {
+  return prefix + String(id).padStart(2, '0');
+}
+
+function median(values) {
+  const sorted = values.filter(v => v !== null).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (!sorted.length) return null;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function duration(ms) {
+  return ms === null ? '—' : ms + ' ms';
+}
+
+function delta(ms) {
+  return (ms > 0 ? '+' : '') + duration(ms);
+}
+
+function classify(route) {
+  const { a, b } = route;
+  const before = median(a.map(x => x.ms));
+  const after = median(b.map(x => x.ms));
+  const change = before === null || after === null ? null : after - before;
+  const slower = change !== null && change >= 200 && after >= before * 1.5;
+  const { pairs, mode, ambiguous } = pairOccurrences(a, b);
+  const changed = pairs.some(({ a, b }) => a && b && a.status !== b.status);
+  const unmatchedErrors = pairs.filter(({ a, b }) => !a && b?.status >= 400).length;
+  const errors = b.filter(x => x.status >= 400).length;
+  const newError = pairs.findIndex(({ a, b }) =>
+    b?.status >= 400 && a?.status > 0 && a.status < 400);
+  const flags = [];
+  if (newError >= 0) flags.push('New error');
+  else if (errors) flags.push('HTTP error');
+  if (!a.length) flags.push('Added');
+  else if (!b.length) flags.push('Missing');
+  else {
+    if (changed && newError < 0) flags.push('Status');
+    if (a.length !== b.length) flags.push('Count');
+    if (slower) flags.push('Slower');
+  }
+  if (a.some(x => !x.status) || b.some(x => !x.status)) flags.push('Unknown');
+  return { ...route, before, after, change, newError, errors, flags,
+    pairs, mode, ambiguous, unmatchedErrors };
+}
+
+// Pair only within the same route, by occurrence in the HAR array. Sorting
+// results for display must not change this order or the evidence references.
+function analyze(report, lang = 'en') {
+  validateReport(report);
+  const byId = new Map();
+  for (const side of ['a', 'b']) {
+    report[side].forEach((row, i) => {
+      if (row === null) return;
+      const { route: id, method, host } = row;
+      if (!byId.has(id)) byId.set(id, { id, method, host, a: [], b: [] });
+      byId.get(id)[side].push({ ...row, index: i + 1 });
+    });
+  }
+  const routes = Array.from(byId.values(), classify);
+  const rank = r => r.newError >= 0 ? 0 : r.errors ? 1 : r.flags.includes('Slower') ? 2
+    : r.flags.length ? 3 : 4;
+  routes.sort((x, y) => rank(x) - rank(y)
+    || (x.newError >= 0 && y.newError >= 0 ? x.pairs[x.newError].b.index - y.pairs[y.newError].b.index : 0)
+    || (y.change ?? 0) - (x.change ?? 0) || x.id - y.id);
+
+  const first = routes[0];
+  const i = first.newError;
+  const es = lang === 'es';
+  let headline = es ? 'Ningún par pasó de 100–399 a un error HTTP 4xx/5xx.'
+    : 'No matched request changed from a known non-error to HTTP 4xx/5xx.';
+  if (i >= 0) {
+    const { a, b } = first.pairs[i];
+    const what = first.mode !== 'ordinal'
+      ? (es ? 'Posible error nuevo' : 'Possible new error')
+      : (es ? 'Primer error HTTP nuevo' : 'First new HTTP error');
+    headline = `${what}: ${alias(first.id)} ${first.method} · A #${a.index} (${a.status}) → B #${b.index} (${b.status}).`;
+  }
+  const skipped = { a: skippedCount(report.a), b: skippedCount(report.b) };
+  return { routes, headline, skipped };
+}
+
+const signalsEs = {
+  'New error': 'Error nuevo', 'HTTP error': 'Error HTTP', Added: 'Añadida', Missing: 'Ausente',
+  Status: 'Estado', Count: 'Cantidad', Slower: 'Más lenta', Unknown: 'Desconocido',
+};
+
+function signalName(flag, lang = 'en') {
+  return lang === 'es' ? signalsEs[flag] : flag;
+}
+
+// Project both views in the original session. Discard the private handles and
+// query values once projected. Neither the alternate view nor this map ships
+// in a report. A HAR position, unlike a route number, survives a mode change.
+function compareViews(a, b) {
+  const loose = compare(a, b);
+  const exact = compare(a, b, { exact: true });
+  const variants = new Map();
+  for (const side of ['a', 'b']) {
+    loose.report[side].forEach((row, i) => {
+      if (!row) return;
+      if (!variants.has(row.route)) variants.set(row.route, new Set());
+      variants.get(row.route).add(exact.report[side][i].route);
+    });
+  }
+  const split = new Set(), parts = new Set();
+  for (const [id, ids] of variants) {
+    if (ids.size === 1) continue;
+    split.add(id);
+    for (const part of ids) parts.add(part);
+  }
+  return {
+    loose: { ...loose, affected: split },
+    exact: { ...exact, affected: parts },
+    splitCount: split.size,
+  };
+}
+
+
+
+// Only these application messages may reach a user. Parser, filesystem and
+// runtime errors can contain private paths or fragments of the source file.
+const inputMessages = new Map([
+  ['Expected JSON text.', 'Se esperaba texto JSON.'],
+  ['File exceeds the 20 MiB limit.', 'El archivo supera el límite de 20 MiB.'],
+  ['Invalid JSON. Check the file format and encoding.', 'JSON no válido. Revisa el formato y la codificación del archivo.'],
+  ['Expected a HAR file with a non-empty log.entries array.', 'Se esperaba un HAR con al menos una entrada en log.entries.'],
+  ['Capture exceeds the 10,000 request limit.', 'La captura supera el límite de 10.000 entradas.'],
+  ['Capture has no HTTP or HTTPS requests.', 'La captura no contiene peticiones HTTP ni HTTPS.'],
+  ['Expected two parsed captures and a boolean matching mode.', 'Se esperaban dos capturas válidas y un modo de comparación.'],
+  ['Expected a Harpair v1 or v2 report.', 'Se esperaba un informe de Harpair v1 o v2.'],
+  ['Invalid report request list.', 'La lista de peticiones del informe no es válida.'],
+  ['Invalid report request fields.', 'Los campos de una petición del informe no son válidos.'],
+  ['Inconsistent route identity in report.', 'Hay una ruta con datos contradictorios en el informe.'],
+  ['Unexpected report encoding. Use an unedited Harpair JSON export.', 'Formato inesperado. Usa el archivo JSON original exportado por Harpair.'],
+  ['Expected a regular file.', 'Se requiere un archivo normal.'],
+  ['File exceeds the size limit.', 'El archivo supera el límite de tamaño.'],
+  ['File changed while reading. Try again.', 'El archivo ha cambiado durante la lectura. Vuelve a intentarlo.'],
+  ['Expected UTF-8 text.', 'Se esperaba texto en UTF-8.'],
+]);
+
+function errorMessage(error, lang = 'en') {
+  const es = lang === 'es';
+  if (error instanceof InputError) {
+    const message = error.message;
+    if (inputMessages.has(message)) return es ? inputMessages.get(message) : message;
+    const entry = /^Entry ([1-9]\d{0,4}) needs (an absolute HTTP or HTTPS URL|an HTTP method)\.$/.exec(message);
+    if (entry && Number(entry[1]) <= 10000) {
+      if (!es) return message;
+      return `La entrada ${entry[1]} necesita ` +
+        (entry[2] === 'an HTTP method' ? 'un método HTTP.' : 'una URL absoluta HTTP o HTTPS.');
+    }
+  }
+  return es ? 'No se pudo abrir el archivo.' : 'Could not open file.';
+}
+
+
+
+function sequence(rows) {
+  if (!rows.length) return '—';
+  const items = rows.slice(0, 6).map(x => '#' + x.index + ' ' + (x.status || '?'));
+  if (rows.length > items.length) items.push('… +' + (rows.length - items.length));
+  return '`' + items.join(', ') + '`';
+}
+
+function observations(route, lang) {
+  const es = lang === 'es';
+  const items = route.flags.map(flag => signalName(flag, lang));
+  if (route.mode === 'aligned') items.push(es ? 'Pares estimados' : 'Estimated pairs');
+  if (route.mode === 'fallback') items.push(es ? 'Aproximación rápida' : 'Fast approximation');
+  if (route.ambiguous) items.push(es ? 'Emparejamiento ambiguo' : 'Ambiguous pairing');
+  // Keep the first unmatched error visible even when the sequence is truncated.
+  if (route.unmatchedErrors) {
+    const { b } = route.pairs.find(p => !p.a && p.b.status >= 400);
+    const label = es ? 'Errores de B sin pareja' : 'Unmatched errors in B';
+    items.push(`${label} · ${route.unmatchedErrors} (${es ? 'primero' : 'first'} \`#${b.index} ${b.status}\`)`);
+  }
+  return items.join(', ') || '—';
+}
+
+function markdown(report, lang = 'en') {
+  const { routes, headline, skipped } = analyze(report, lang);
+  const a = report.a.length - skipped.a;
+  const b = report.b.length - skipped.b;
+  const es = lang === 'es';
+  const lines = [
+    es ? '# Harpair · comparación de red' : '# Harpair · network comparison', '',
+    es ? '> Revisa el informe antes de compartirlo. Los patrones, estados y tiempos pueden identificar un servicio.'
+      : '> Review before sharing. Request patterns, status codes and timings may identify a service.', '',
+    es ? `Peticiones HTTP(S) · A (referencia) ${a} · B (incidencia) ${b} · ${routes.length} rutas`
+      : `HTTP(S) requests · A (baseline) ${a} · B (incident) ${b} · ${routes.length} routes`, '',
+  ];
+  if (skipped.a || skipped.b) {
+    const label = es ? 'Entradas no HTTP(S) omitidas' : 'Skipped non-HTTP(S) entries';
+    lines.push(`${label} · A ${skipped.a} · B ${skipped.b}`, '');
+  }
+  lines.push(
+    '`' + headline + '`', '',
+    es ? '| Ruta | Origen | Método | A · # estado | B · # estado | Mediana A | Mediana B | Δ | Señales |'
+      : '| Route | Origin | Method | A · # status | B · # status | Median A | Median B | Δ | Signals |',
+    '|---|---|---|---|---|---:|---:|---:|---|',
+  );
+  for (const r of routes) {
+    lines.push('| ' + [alias(r.id), alias(r.host, 'H'), r.method, sequence(r.a), sequence(r.b),
+      duration(r.before), duration(r.after), delta(r.change), observations(r, lang)].join(' | ') + ' |');
+  }
+  if (es) {
+    lines.push('', 'Agrupación por método, origen y ruta' +
+      (report.exact ? ', incluida la consulta.' : ', sin tener en cuenta la consulta.') +
+      ' # indica la posición original en el HAR y ? un estado desconocido.' +
+      ' Cada celda muestra hasta seis entradas. Las medianas usan todas las duraciones conocidas.' +
+      ' Una ruta más lenta tarda al menos 200 ms más y al menos 1,5 veces lo que tardaba en A.',
+      '', 'Las peticiones se emparejan por orden. Si las cantidades difieren, se estima la correspondencia usando los estados.' +
+      ' La comparación no demuestra la causa ni confirma que una repetición sea un reintento.', '');
+  } else {
+    lines.push('', 'Matched by method, origin and path' +
+      (report.exact ? ' including query strings.' : ' ignoring query strings.') +
+      ' # is the one-based HAR entry, ? is unknown status.' +
+      ' Up to six entries per cell. Medians use all known durations.' +
+      ' Slower means at least +200 ms and at least 1.5× baseline.',
+      '', 'Requests pair in order. When counts differ, status codes help estimate the pairing.' +
+      ' These signals do not establish cause. Repetition alone does not prove a retry.', '');
+  }
+  return lines.join('\n');
+}
+
+// Static copy lives beside its English counterpart in index.html. All
+// substitutions are plain text. File data never enters this dictionary.
+const strings = {
+  title: ['Harpair · Offline network comparison', 'Harpair · Comparación local de red'],
+  open: ['Open report', 'Abrir informe'], close: ['Close', 'Cerrar'],
+  guide: ['How it works', 'Ayuda'], search: ['Find route by ID', 'Buscar ruta por ID'],
+  find: ['Find ID', 'Buscar ID'], filter: ['Filter routes', 'Filtrar rutas'],
+  sort: ['Sort routes', 'Ordenar rutas'], detail: ['Route detail', 'Detalle de ruta'],
+  preview: ['Report preview', 'Vista previa del informe'],
+  a: ['Baseline', 'Referencia'], b: ['Incident', 'Incidencia'], report: ['Report', 'Informe'],
+  drop: ['Drop one HAR per slot.', 'Suelta un solo HAR en cada zona.'],
+  read: ['Reading…', 'Leyendo…'], requests: ['HTTP(S) requests', 'peticiones HTTP(S)'],
+  chooseA: ['Choose baseline HAR', 'Elige el HAR de referencia'],
+  chooseB: ['Choose incident HAR', 'Elige el HAR de la incidencia'],
+  change: ['Click to replace', 'Pulsa para sustituir'], here: ['or drop a file here', 'o suelta el archivo aquí'],
+  demo: ['Demo', 'Demo'], imported: ['Imported', 'Importado'], local: ['Local', 'Local'],
+  skipped: ['Skipped non-HTTP(S) entries', 'Entradas no HTTP(S) omitidas'],
+  match: ['Method, origin and path', 'Método, origen y ruta'],
+  exact: ['Query strings matched', 'Se distinguen las consultas'],
+  loose: ['Query strings ignored', 'Se ignoran las consultas'],
+  variants: ['Routes with different queries', 'Rutas con consultas distintas'],
+  renumber: ['Changing mode can change route IDs.', 'Los ID pueden cambiar al cambiar el modo.'],
+  changed: ['Grouping updated', 'Agrupación actualizada'],
+  fixed: ['Matching was fixed at export.', 'El criterio se fijó al exportar.'],
+  variantsFound: ['Multiple queries', 'Varias consultas'],
+  seq: ['File position', 'Posición original'],
+  prevSteps: ['Previous requests', 'Peticiones anteriores'], nextSteps: ['Next requests', 'Peticiones siguientes'],
+  prevPages: ['Previous routes', 'Rutas anteriores'], nextPages: ['Next routes', 'Rutas siguientes'],
+  prevPairs: ['Previous occurrences', 'Pares anteriores'], nextPairs: ['Next occurrences', 'Pares siguientes'],
+  of: ['of', 'de'], route: ['Route', 'Ruta'],
+  empty: ['No routes match. Clear search or change the filter.', 'No hay resultados. Borra la búsqueda o cambia el filtro.'],
+  select: ['Select a request above to see details.', 'Selecciona una petición arriba para ver detalles.'],
+  origin: ['Origin', 'Origen'], count: ['Requests', 'Peticiones'],
+  time: ['Median time', 'Mediana total'], wait: ['Median wait', 'Mediana de espera'],
+  evidence: ['Request pairs', 'Pares de peticiones'], off: ['No match', 'Sin pareja'],
+  unmatched: ['Unmatched errors in B', 'Errores sin pareja en B'],
+  aligned: ['Estimated by status and order.', 'Estimación por estado y orden.'],
+  ambiguous: ['Several pairings fit equally well. Showing the earliest.', 'Hay varias opciones equivalentes. Se muestra la primera.'],
+  fallback: ['Large sequence. Approximate pairing from the ends.', 'Secuencia larga. Estimación a partir de los extremos.'],
+  reveal: ['Reveal local path', 'Mostrar ruta local'], conceal: ['Hide local path', 'Ocultar ruta local'],
+  absent: ['Local paths are absent from this report.', 'Este informe no incluye rutas locales.'],
+  copied: ['Copied', 'Copiado'], manual: ['Selected · use Ctrl/Cmd+C', 'Seleccionado · usa Ctrl/Cmd+C'],
+};
+
+function translator(lang) {
+  return key => strings[key][lang === 'es' ? 1 : 0];
+}
+
+function localize(lang) {
+  const translate = translator(lang);
+  document.documentElement.lang = lang;
+  document.title = translate('title');
+  for (const node of document.querySelectorAll('[data-es]')) {
+    node.dataset.en ??= node.textContent;
+    node.textContent = node.dataset[lang];
+  }
+  for (const id of ['guide', 'search', 'filter', 'sort', 'detail']) {
+    document.getElementById(id).setAttribute('aria-label', translate(id));
+  }
+  document.getElementById('search').placeholder = translate('find');
+  document.querySelector('textarea').setAttribute('aria-label', translate('preview'));
+  document.getElementById('open-report').setAttribute('aria-label', translate('open'));
+  for (const btn of document.querySelectorAll('.close')) btn.setAttribute('aria-label', translate('close'));
+  for (const svg of document.querySelectorAll('svg')) svg.setAttribute('aria-hidden', 'true');
+}
+
+
+
+
+
+
+
+// The standalone build injects only the two synthetic HARs in demoFiles.
+const $ = id => document.getElementById(id);
+const input = {};
+const pending = new Set();
+const pageSize = 10;
+const narrow = matchMedia('(max-width: 700px)');
+const stacked = matchMedia('(max-width: 820px)');
+let current, summary, visible, selected, views, source, failure;
+let page = 0, step = 0, occurrence = 0;
+let anchorSide;
+let lang = navigator.language.toLowerCase().split('-')[0] === 'es' ? 'es' : 'en';
+let t = translator(lang);
+
+function element(tag, cls, text) {
+  const node = document.createElement(tag);
+  node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function action(cls, text, callback) {
+  const button = element('button', cls, text);
+  button.onclick = callback;
+  return button;
+}
+
+function fail(id, error) {
+  // Retain only controlled input errors if the user switches languages.
+  failure = id ? { id, error: error instanceof InputError ? error : null } : null;
+  const message = id === 'drop' ? t('drop') : id ? t(id) + ' · ' + errorMessage(error, lang) : '';
+  $('error').textContent = message;
+  $('error').hidden = !message;
+  if (message) $('error').scrollIntoView({ block: 'nearest' });
+}
+
+function updateReady() {
+  $('compare').disabled = !!pending.size || !input.a || !input.b;
+  for (const id of ['demo', 'open-report', 'new']) $(id).disabled = !!pending.size;
+  for (const id of ['a', 'b']) {
+    $(id).disabled = pending.has(id) || pending.has('report');
+    dropState(id);
+  }
+}
+
+async function load(id, file) {
+  if (pending.has(id) || pending.has('report')) return;
+  if (id === 'report') reset();
+  else delete input[id];
+  if (!file) {
+    updateReady();
+    return fail('drop');
+  }
+  pending.add(id);
+  updateReady();
+  fail();
+  try {
+    if (file.size > MAX_BYTES) throw new InputError('File exceeds the 20 MiB limit.');
+    const bytes = await file.arrayBuffer();
+    let text;
+    try {
+      text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      throw new InputError('Expected UTF-8 text.');
+    }
+    if (id === 'report') show({ report: parseReport(text) }, 'imported');
+    else {
+      input[id] = parseHar(text);
+      $('announce').textContent = t(id) + ' · ' + input[id].count + ' ' + t('requests');
+    }
+  } catch (error) {
+    fail(id, error);
+  } finally {
+    pending.delete(id);
+    updateReady();
+  }
+}
+
+function dropState(id) {
+  const data = input[id], box = $(id);
+  box.classList.toggle('ready', !!data);
+  box.querySelector('use').setAttribute('href', data ? '#check' : '#upload');
+  const label = data ? data.count + ' ' + t('requests') : t(id === 'a' ? 'chooseA' : 'chooseB');
+  box.querySelector('b').textContent = pending.has(id) ? t('read') : label;
+  box.querySelector('span').textContent = data ? t('change') : t('here');
+  box.setAttribute('aria-label', t(id) + ' · ' + box.querySelector('b').textContent +
+    ' · ' + box.querySelector('span').textContent);
+}
+
+for (const id of ['a', 'b', 'report']) {
+  const picker = $(id + '-file');
+  const box = $(id === 'report' ? 'open-report' : id);
+  box.onclick = () => picker.click();
+  picker.onchange = () => {
+    if (picker.files.length) load(id, picker.files[0]);
+    picker.value = '';
+  };
+  if (id === 'report') continue;
+  box.ondragover = () => { if (!box.disabled) box.classList.add('over'); };
+  box.ondragleave = () => box.classList.remove('over');
+  box.ondrop = event => {
+    box.classList.remove('over');
+    if (!box.disabled) load(id, event.dataTransfer.files.length === 1 ? event.dataTransfer.files[0] : null);
+  };
+}
+document.ondragover = document.ondrop = event => event.preventDefault();
+
+function clearInputs() {
+  for (const id of ['a', 'b']) delete input[id];
+  $('exact').checked = false;
+  updateReady();
+}
+
+function resetFilters() {
+  $('filter').value = 'all';
+  $('sort').value = 'priority';
+  $('search').value = '';
+}
+
+function reset() {
+  clearInputs();
+  current = summary = visible = selected = views = source = undefined;
+  for (const id of ['detail', 'list', 'lanes', 'pages', 'steps', 'finding', 'announce',
+    'skipped', 'variance', 'total', 'mode', 'source', 'feedback']) $(id).replaceChildren();
+  resetFilters();
+  $('rematch').checked = false;
+  anchorSide = undefined;
+  preview.value = '';
+  $('results').hidden = true;
+  $('start').hidden = false;
+  fail();
+  $('a').focus();
+  window.scrollTo(0, 0);
+}
+
+function show(result, kind) {
+  fail();
+  clearInputs();
+  current = result;
+  source = kind;
+  $('start').hidden = true;
+  $('results').hidden = false;
+  resetFilters();
+  applyView();
+  document.querySelector('#results h1').focus();
+  window.scrollTo(0, 0);
+}
+
+function displaySummary() {
+  $('source').textContent = t(source);
+  $('rematch').checked = current.report.exact;
+  $('rematch').disabled = !views;
+  $('variance').textContent = views
+    ? t('variants') + ' · ' + views.splitCount + ' · ' + t('renumber')
+    : t('fixed');
+  const variants = $('filter').querySelector('[value="variants"]');
+  variants.hidden = variants.disabled = !views;
+  $('mode').textContent = t('match') + ' · ' + t(current.report.exact ? 'exact' : 'loose');
+  $('finding').textContent = summary.headline;
+  $('finding').className = summary.routes[0].newError >= 0 ? 'alert' : '';
+  const { a, b } = summary.skipped;
+  $('skipped').hidden = !a && !b;
+  $('skipped').textContent = t('skipped') + ' · A ' + a + ' · B ' + b;
+}
+
+function applyView(anchor) {
+  summary = analyze(current.report, lang);
+  displaySummary();
+  selected = undefined;
+  if (anchor) {
+    const id = current.report[anchor.side][anchor.index - 1].route;
+    selected = summary.routes.find(r => r.id === id);
+  }
+  filterRoutes(anchor);
+}
+
+function fromHar(a, b, exact, kind) {
+  views = compareViews(a, b);
+  show(exact ? views.exact : views.loose, kind);
+}
+
+$('compare').onclick = () => fromHar(input.a, input.b, $('exact').checked, 'local');
+$('demo').onclick = () => fromHar(...demoFiles.map(parseHar), false, 'demo');
+$('new').onclick = reset;
+
+$('rematch').onchange = () => {
+  const pair = selected?.pairs[occurrence];
+  const side = anchorSide ?? (pair?.b ? 'b' : 'a');
+  const anchor = pair && { side, index: pair[side].index };
+  current = $('rematch').checked ? views.exact : views.loose;
+  resetFilters();
+  applyView(anchor);
+  $('announce').textContent = t('changed') + ' · ' + alias(selected.id) + ' · ' + t('renumber');
+};
+
+function pager(box, key, index, total, size, jump) {
+  box.replaceChildren();
+  box.hidden = total <= size;
+  if (box.hidden) return;
+  function move(direction) {
+    jump(index + direction);
+    const buttons = box.querySelectorAll('button');
+    const preferred = buttons[direction > 0 ? 1 : 0];
+    (preferred.disabled ? box.querySelector(':enabled') : preferred).focus();
+  }
+  const prev = action('quiet', '‹', () => move(-1));
+  const next = action('quiet', '›', () => move(1));
+  prev.setAttribute('aria-label', t('prev' + key));
+  next.setAttribute('aria-label', t('next' + key));
+  prev.disabled = !index;
+  next.disabled = (index + 1) * size >= total;
+  const range = (index * size + 1) + '–' + Math.min((index + 1) * size, total) + ' ' + t('of') + ' ' + total;
+  box.append(prev, element('span', '', range), next);
+}
+
+function columns() {
+  return narrow.matches ? 5 : 12;
+}
+
+function position() {
+  const pair = selected?.pairs[occurrence];
+  return pair?.[anchorSide]?.index ?? pair?.b?.index ?? pair?.a?.index;
+}
+
+narrow.onchange = event => {
+  if (!current) return;
+  const index = position();
+  const previousSize = event.matches ? 12 : 5;
+  const wasVisible = index && Math.floor((index - 1) / previousSize) === step;
+  step = Math.floor((wasVisible ? index - 1 : step * previousSize) / columns());
+  lanes();
+};
+
+function statusClass(status) {
+  return !status ? 'unknown' : status >= 400 ? 'bad' : 'good';
+}
+
+function lanes() {
+  const { a, b } = current.report;
+  const size = columns();
+  const total = Math.max(a.length, b.length);
+  pager($('steps'), 'Steps', step, total, size, n => { step = n; lanes(); });
+  const ruler = element('div', 'lane ruler');
+  ruler.setAttribute('aria-hidden', 'true');
+  ruler.append(element('span', '', t('seq')));
+  for (let i = step * size; i < Math.min(total, (step + 1) * size); i++) {
+    ruler.append(element('span', '', i + 1));
+  }
+  $('lanes').replaceChildren(ruler);
+  for (const side of ['a', 'b']) {
+    const rows = current.report[side];
+    const lane = element('div', side === 'a' ? 'lane' : 'lane incident');
+    const name = element('b');
+    name.append(element('span', 'letter', side.toUpperCase()), t(side),
+      element('small', '', rows.length - summary.skipped[side]));
+    lane.append(name);
+    rows.slice(step * size, (step + 1) * size).forEach((row, i) => {
+      const index = step * size + i + 1;
+      const key = side + index;
+      if (!row) {
+        const gap = element('span', 'gap', '—');
+        gap.title = t('skipped');
+        lane.append(gap);
+        return;
+      }
+      const tile = action('tile ' + statusClass(row.status), row.status || '?', () => {
+        selected = summary.routes.find(r => r.id === row.route);
+        resetFilters();
+        filterRoutes({ side, index });
+        if (stacked.matches) $('detail').focus();
+        else $(key).focus({ preventScroll: true });
+      });
+      tile.id = key;
+      tile.setAttribute('aria-pressed', row.route === selected?.id);
+      if (selected?.pairs[occurrence][side]?.index === index) tile.setAttribute('aria-current', 'true');
+      tile.title = t(side) + ' #' + index + ' · ' + alias(row.route) + ' · ' + duration(row.ms);
+      tile.setAttribute('aria-label', (row.status || '?') + ' · ' + tile.title);
+      lane.append(tile);
+    });
+    $('lanes').append(lane);
+  }
+}
+
+function selectRoute(route, anchor) {
+  selected = route;
+  anchorSide = anchor?.side;
+  occurrence = 0;
+  if (!route) return;
+  if (anchor) {
+    occurrence = route.pairs.findIndex(pair => pair[anchor.side]?.index === anchor.index);
+  } else if (route.newError >= 0) occurrence = route.newError;
+  else if (route.errors) occurrence = route.pairs.findIndex(pair => pair.b?.status >= 400);
+  step = Math.floor(((anchor?.index ?? position()) - 1) / columns());
+}
+
+function filterRoutes(anchor) {
+  const rules = {
+    all: () => true,
+    error: r => r.errors,
+    flag: r => r.flags.length,
+    slow: r => r.flags.includes('Slower'),
+    variants: r => current.affected?.has(r.id),
+    repeat: r => r.a.length > 1 || r.b.length > 1,
+    diff: r => !r.a.length || !r.b.length,
+  };
+  visible = summary.routes.filter(rules[$('filter').value]);
+  const query = $('search').value.trim().toUpperCase().replace(/^R/, '');
+  if (query) visible = visible.filter(r => String(r.id) === query || alias(r.id).slice(1) === query);
+  if ($('sort').value === 'id') visible.sort((x, y) => x.id - y.id);
+  if ($('sort').value === 'delta') {
+    visible.sort((x, y) => (y.change ?? -Infinity) - (x.change ?? -Infinity));
+  }
+  selectRoute(visible.includes(selected) ? selected : visible[0], anchor);
+  page = Math.max(0, Math.floor(visible.indexOf(selected) / pageSize));
+  render();
+}
+
+$('search').oninput = $('filter').onchange = $('sort').onchange = () => {
+  selected = undefined;
+  filterRoutes();
+  $('announce').textContent = selected ? t('route') + ' ' + alias(selected.id) : t('empty');
+};
+
+function tone(flag) {
+  if (flag?.includes('error')) return 'rose';
+  if (flag === 'Slower') return 'gold';
+  if (flag === 'Added') return 'teal';
+  return flag ? 'lilac' : '';
+}
+
+function render() {
+  lanes();
+  $('total').textContent = visible.length;
+  const list = $('list');
+  list.replaceChildren();
+  if (!visible.length) list.append(element('p', 'empty', t('empty')));
+  pager($('pages'), 'Pages', page, visible.length, pageSize, n => {
+    page = n;
+    selectRoute(visible[n * pageSize]);
+    render();
+  });
+  const max = summary.routes.reduce((v, r) => Math.max(v, r.before, r.after), 1);
+  for (const r of visible.slice(page * pageSize, (page + 1) * pageSize)) {
+    const button = action('grid route', '', () => {
+      selectRoute(r);
+      render();
+      if (stacked.matches) $('detail').focus();
+      else $('list').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    });
+    button.setAttribute('aria-pressed', r === selected);
+    const identity = element('span', 'identity', alias(r.id));
+    identity.append(element('small', '', r.method));
+    const signal = element('span', 'pill ' + tone(r.flags[0]),
+      r.flags.length ? signalName(r.flags[0], lang) : '—');
+    const bars = element('span', 'bars');
+    bars.title = 'A ' + duration(r.before) + ' / B ' + duration(r.after);
+    bars.append(element('span', 'sr', bars.title));
+    for (const ms of [r.before, r.after]) {
+      const bar = element('i');
+      bar.style.width = 100 * ms / max + '%';
+      bars.append(bar);
+    }
+    button.append(identity, signal, bars, element('span', 'delta', delta(r.change)));
+    list.append(button);
+  }
+  inspect();
+}
+
+function inspect() {
+  const box = $('detail');
+  box.replaceChildren();
+  if (!selected) return box.append(element('p', 'empty', t('select')));
+  const r = selected;
+  const title = element('div', 'row');
+  title.append(element('h2', '', alias(r.id)), element('b', 'method', r.method),
+    element('small', 'host', t('origin') + ' ' + alias(r.host, 'H')));
+  box.append(title);
+  const tags = element('div', 'row tags');
+  for (const flag of r.flags) tags.append(element('span', 'pill ' + tone(flag), signalName(flag, lang)));
+  if (current.affected?.has(r.id)) tags.append(element('span', 'pill gold', t('variantsFound')));
+  box.append(tags);
+  const table = element('table', 'metrics');
+  const cells = (name, a, b) => {
+    const tr = table.insertRow();
+    tr.append(element('th', '', name), element(name ? 'td' : 'th', '', a), element(name ? 'td' : 'th', '', b));
+  };
+  cells('', 'A', 'B');
+  cells(t('count'), r.a.length, r.b.length);
+  cells(t('time'), duration(r.before), duration(r.after));
+  cells(t('wait'), ...[r.a, r.b].map(rows => duration(median(rows.map(x => x.wait)))));
+  box.append(table, element('h3', '', t('evidence')));
+  if (r.mode !== 'ordinal') {
+    const note = t(r.mode) + (r.ambiguous && r.mode === 'aligned' ? ' ' + t('ambiguous') : '');
+    box.append(element('p', 'small estimate', note));
+  }
+  if (r.unmatchedErrors) box.append(element('p', 'unmatched', t('unmatched') + ' · ' + r.unmatchedErrors));
+  const evidence = element('div', 'evidence');
+  const pagerBox = element('div', 'row pairs');
+  function evidencePage(cursor) {
+    evidence.replaceChildren();
+    const start = cursor * 5;
+    const end = Math.min(start + 5, r.pairs.length);
+    for (let i = start; i < end; i++) {
+      const pair = r.pairs[i];
+      const line = element('div', 'pair-line' + (i === occurrence ? ' chosen' : ''));
+      if (i === occurrence) line.setAttribute('aria-current', 'true');
+      line.append(element('span', 'ordinal', i + 1));
+      for (const [label, row] of [['A', pair.a], ['B', pair.b]]) {
+        const cell = element('div', 'pair-cell');
+        cell.append(element('span', 'side', label + ' '));
+        if (row) {
+          cell.append(element('span', 'index', '#' + row.index),
+            element('b', statusClass(row.status), row.status || '?'),
+            element('small', '', duration(row.ms)));
+        } else cell.append(element('span', 'empty-cell', t('off')));
+        line.append(cell);
+      }
+      evidence.append(line);
+    }
+    pager(pagerBox, 'Pairs', cursor, r.pairs.length, 5, n => {
+      occurrence = n * 5;
+      anchorSide = undefined;
+      step = Math.floor((position() - 1) / columns());
+      lanes();
+      evidencePage(n);
+    });
+  }
+  evidencePage(Math.floor(occurrence / 5));
+  box.append(evidence, pagerBox);
+  if (current.lookup) {
+    const path = element('code', 'path');
+    path.hidden = true;
+    const reveal = action('quiet reveal', t('reveal'), () => {
+      path.hidden = !path.hidden;
+      path.textContent = path.hidden ? '' : current.lookup.get(r.id);
+      reveal.textContent = t(path.hidden ? 'reveal' : 'conceal');
+      reveal.setAttribute('aria-expanded', !path.hidden);
+    });
+    reveal.setAttribute('aria-expanded', 'false');
+    box.append(reveal, path);
+  } else box.append(element('p', 'small', t('absent')));
+}
+
+function conceal() {
+  const path = document.querySelector('.path');
+  if (path && !path.hidden) {
+    path.hidden = true;
+    path.textContent = '';
+    const button = document.querySelector('.reveal');
+    button.setAttribute('aria-expanded', 'false');
+    button.textContent = t('reveal');
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) conceal(); });
+window.addEventListener('pagehide', conceal);
+
+const preview = $('export-box').querySelector('textarea');
+function refresh() {
+  $('feedback').textContent = '';
+  preview.value = $('format').value === 'json'
+    ? JSON.stringify(current.report, null, 2) + '\n' : markdown(current.report, lang);
+  preview.scrollTop = 0;
+}
+$('format').onchange = refresh;
+$('guide').onclick = () => { conceal(); $('help-box').showModal(); };
+$('export').onclick = () => {
+  conceal();
+  refresh();
+  $('export-box').showModal();
+};
+$('export-box').onclose = () => { preview.value = ''; };
+for (const close of document.querySelectorAll('.close')) close.onclick = () => close.closest('dialog').close();
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(preview.value);
+    $('feedback').textContent = t('copied');
+  } catch {
+    preview.focus();
+    preview.select();
+    $('feedback').textContent = t('manual');
+  }
+};
+$('download').onclick = () => {
+  const data = new Blob([preview.value], { type: 'application/octet-stream' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(data);
+  link.download = 'harpair-report.' + $('format').value;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+
+// Keep reading and keyboard order consistent with the stacked layout.
+stacked.onchange = () => {
+  const panel = $('detail');
+  const workspace = panel.parentElement;
+  if (stacked.matches) workspace.prepend(panel);
+  else workspace.append(panel);
+};
+stacked.onchange();
+
+$('lang').value = lang;
+$('lang').onchange = () => {
+  lang = $('lang').value;
+  t = translator(lang);
+  localize(lang);
+  updateReady();
+  $('announce').textContent = '';
+  if (failure) fail(failure.id, failure.error);
+  if (current) {
+    summary.headline = analyze(current.report, lang).headline;
+    displaySummary();
+    render();
+  }
+};
+$('lang').onchange();
+
+})();</script>
+</body>
+</html>
+<!--
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->
