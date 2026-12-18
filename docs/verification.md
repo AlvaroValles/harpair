@@ -68,6 +68,6 @@ Viewports are simulated. The automated checks do not cover the Windows or macOS 
 
 ## Check a public deployment
 
-The manual **Verify public delivery** workflow checks the production site in two fresh Chromium sessions. It compares the response bytes with the checked-out HTML before running the [browser exercises](../scripts/regression.py) with invented captures. Only the initial anonymous document request is allowed. To run just the browser check locally with Playwright Chromium installed, use `python scripts/public_site.py`. This contacts GitHub Pages.
+After publishing a release, run **Verify public delivery** with the SHA-256 of the independently reviewed `SHA256SUMS` file. This manual workflow checks the production site in two fresh Chromium sessions. It compares the response bytes with the checked-out HTML before running the [browser exercises](../scripts/regression.py) with invented captures. Only the initial anonymous document request is allowed. To run just the browser check locally with Playwright Chromium installed, use `python scripts/public_site.py`. This contacts GitHub Pages.
 
-After publishing a release, supply the SHA-256 of the independently reviewed `SHA256SUMS` file to that workflow. It also checks the three public download URLs without credentials, validates the checksums and compares the downloaded HTML with the site. Leave the input empty to test Pages alone.
+The workflow also checks the three public download URLs without credentials, validates the checksums and compares the downloaded HTML with the site. Both the browser tests and the downloads must succeed.

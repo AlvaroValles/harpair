@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       checksums_sha256:
-        description: SHA-256 of the reviewed SHA256SUMS file. Leave empty to check Pages only.
-        required: false
+        description: SHA-256 of the independently verified SHA256SUMS file for the latest release
+        required: true
         type: string
 
 permissions:
