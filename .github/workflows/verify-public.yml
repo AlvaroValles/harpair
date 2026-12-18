@@ -27,9 +27,8 @@ jobs:
       - name: Check the hosted HTML and run English and Spanish browser tests
         run: python scripts/public_site.py
       - name: Check public release downloads and compare with Pages
-        if: inputs.checkums_sha256 != ''
         env:
-          EXPECTED: ${{ inputs.checkums_sha256 }}
+          EXPECTED: ${{ inputs.checksums_sha256 }}
         run: |
           set -euo pipefail
           [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
