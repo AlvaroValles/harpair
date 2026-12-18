@@ -65,3 +65,9 @@ python scripts/accessibility.py --chromium /usr/bin/chromium --screens
 ## Limits
 
 Viewports are simulated. The automated checks do not cover the Windows or macOS browser UI, Safari, Firefox, physical phones, screen readers or customer data. A separate Codex review of the candidate exercised 420 selection checks with synthetic data. This work does not constitute a third-party security assessment. No public deployment was used in these checks.
+
+## Check a public deployment
+
+The manual **Verify public delivery** workflow checks the production site in two fresh Chromium sessions. It compares the response bytes with the checked-out HTML before running the [browser exercises](../scripts/regression.py) with invented captures. Only the initial anonymous document request is allowed. To run just the browser check locally with Playwright Chromium installed, use `python scripts/public_site.py`. This contacts GitHub Pages.
+
+After publishing a release, supply the SHA-256 of the independently reviewed `SHA256SUMS` file to that workflow. It also checks the three public download URLs without credentials, validates the checksums and compares the downloaded HTML with the site. Leave the input empty to test Pages alone.
